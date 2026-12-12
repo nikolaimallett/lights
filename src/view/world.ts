@@ -1,0 +1,48 @@
+// The view's copy of the world: snapshots replace it, transitions update it.
+// The server stays theme-agnostic; everything visual is derived here.
+
+import type { Entity, Event, Snapshot } from '../shared/model';
+
+export type WorldListener = () => void;
+
+export interface World {
+  readonly entities: ReadonlyMap<string, Entity>;
+  /** Replace the world — what every stream connect sends. */
+  applySnapshot(snapshot: Snapshot): void;
+  /** Apply one transition. Unknown entities are ignored; a reconnect's
+   *  snapshot resyncs (there is no replay buffer in v1). */
+  applyEvent(event: Event): void;
+  /** Subscribe to world changes; returns the unsubscribe function. */
+  subscribe(listener: WorldListener): () => void;
+}
+
+export function createWorld(): World {
+  let entities = new Map<string, Entity>();
+  const listeners = new Set<WorldListener>();
+
+  const notify = () => {
+    for (const listener of listeners) listener();
+  };
+
+  return {
+    get entities() {
+      return entities;
+    },
+    applySnapshot(snapshot) {
+      entities = new Map(snapshot.entities.map((entity) => [entity.id, entity]));
+      notify();
+    },
+    applyEvent(event) {
+      const entity = entities.get(event.entityId);
+      if (!entity) return;
+      entities.set(event.entityId, { ...entity, status: event.to });
+      notify();
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}

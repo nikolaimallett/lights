@@ -1,13 +1,14 @@
-// Thin slice: render the estate as it stands. Live transitions and the
-// landscape land in later phases; placement here is a provisional
-// deterministic scatter so a full estate stays legible.
+// The estate, live: a world store fed by the stream, drawn on a render loop.
+// The landscape and transition animation land in later phases; placement here
+// is a provisional deterministic scatter so a full estate stays legible.
 
-import type { Entity, Snapshot, Status } from '../shared/model';
+import type { Entity, Status } from '../shared/model';
+import { createWorld } from './world';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene');
 const ctx = canvas?.getContext('2d');
 
-let snapshot: Snapshot | null = null;
+const world = createWorld();
 
 // Provisional encoding: brightness carries status (UI.md). Warm means lit; a
 // light that goes out leaves a cool ember so its place stays findable.
@@ -42,13 +43,15 @@ function place(entities: Entity[]): Array<{ entity: Entity; x: number; y: number
 }
 
 function draw() {
-  if (!canvas || !ctx || !snapshot) return;
+  if (!canvas || !ctx) return;
+  const entities = [...world.entities.values()];
+  if (entities.length === 0) return;
   const dpr = window.devicePixelRatio || 1;
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  for (const { entity, x, y } of place(snapshot.entities)) {
+  for (const { entity, x, y } of place(entities)) {
     light(ctx, x * w, y * h, LOOK[entity.status]);
   }
 }
@@ -73,19 +76,38 @@ function light(
   ctx.fill();
 }
 
+// Render loop: v1 motion is event-driven, so this idles until the world
+// changes; time-based animation will ride the same loop.
+let needsDraw = false;
+function invalidate() {
+  needsDraw = true;
+}
+
+function frame() {
+  if (needsDraw) {
+    needsDraw = false;
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+
 function fit() {
   if (!canvas) return;
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(canvas.clientWidth * dpr);
   canvas.height = Math.round(canvas.clientHeight * dpr);
-  draw();
+  invalidate();
 }
 
 const stream = new EventSource('/stream');
 stream.addEventListener('snapshot', (event) => {
-  snapshot = JSON.parse((event as MessageEvent<string>).data) as Snapshot;
-  draw();
+  world.applySnapshot(JSON.parse((event as MessageEvent<string>).data));
+});
+stream.addEventListener('transition', (event) => {
+  world.applyEvent(JSON.parse((event as MessageEvent<string>).data));
 });
 
+world.subscribe(invalidate);
 window.addEventListener('resize', fit);
 fit();
+requestAnimationFrame(frame);
