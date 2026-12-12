@@ -14,13 +14,13 @@ For design choices (architecture, data model, ingestion, credentials), see
 The goal is to get the landscape right before wiring real data. Definition of
 done:
 
-- [ ] A Node/TypeScript server serving a Canvas 2D view.
-- [ ] A synthetic data generator producing a plausible estate (dozens → hundreds of
+- [x] A Node/TypeScript server serving a Canvas 2D view.
+- [x] A synthetic data generator producing a plausible estate (dozens → hundreds of
       lights) with occasional state transitions.
-- [ ] A composed scene with procedural placement and one theme (with palette tweaks).
-- [ ] View-only interaction.
-- [ ] Event-driven animation for state transitions.
-- [ ] Wall-display (kiosk) mode.
+- [x] A composed scene with procedural placement and one theme (with palette tweaks).
+- [x] View-only interaction.
+- [x] Event-driven animation for state transitions.
+- [x] Wall-display (kiosk) mode.
 
 Settled while planning:
 
