@@ -1,24 +1,27 @@
 import { createServer } from 'node:http';
+import type { ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { Event } from '../shared/model';
+import { createSyntheticEstate } from './synthetic';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PUBLIC_DIR = join(import.meta.dirname, '..', '..', 'public');
+const TICK_MS = 2_000;
+const HEARTBEAT_MS = 25_000;
 
-// Placeholder estate until the synthetic generator lands.
-const snapshot = () => ({
-  at: Date.now(),
-  entities: [
-    { id: 'syn-01', name: 'atlas-01', kind: 'host', status: 'up' },
-    { id: 'syn-02', name: 'atlas-02', kind: 'host', status: 'up' },
-    { id: 'syn-03', name: 'nyx-01', kind: 'service', status: 'up' },
-    { id: 'syn-04', name: 'nyx-02', kind: 'service', status: 'up' },
-    { id: 'syn-05', name: 'orin-01', kind: 'endpoint', status: 'up' },
-    { id: 'syn-06', name: 'orin-02', kind: 'endpoint', status: 'up' },
-    { id: 'syn-07', name: 'vesper-01', kind: 'query', status: 'up' },
-    { id: 'syn-08', name: 'vesper-02', kind: 'query', status: 'down' },
-  ],
-});
+const seed = process.env.LIGHTS_SEED
+  ? Number(process.env.LIGHTS_SEED)
+  : Math.floor(Math.random() * 0x7fff_ffff);
+const size = Number(process.env.LIGHTS_SIZE ?? 200);
+const estate = createSyntheticEstate({ seed, size });
+
+const clients = new Set<ServerResponse>();
+
+function broadcast(event: Event) {
+  const frame = `event: transition\ndata: ${JSON.stringify(event)}\n\n`;
+  for (const client of clients) client.write(frame);
+}
 
 const ASSETS: Record<string, { file: string; type: string }> = {
   '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
@@ -41,9 +44,13 @@ const server = createServer(async (req, res) => {
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
     });
-    res.write(`event: snapshot\ndata: ${JSON.stringify(snapshot())}\n\n`);
-    const beat = setInterval(() => res.write(': ping\n\n'), 25_000);
-    req.on('close', () => clearInterval(beat));
+    res.write(`event: snapshot\ndata: ${JSON.stringify(estate.snapshot())}\n\n`);
+    clients.add(res);
+    const beat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
+    req.on('close', () => {
+      clearInterval(beat);
+      clients.delete(res);
+    });
     return;
   }
 
@@ -61,6 +68,13 @@ const server = createServer(async (req, res) => {
   }
 });
 
+setInterval(() => {
+  for (const event of estate.step()) {
+    console.log(`${event.entityId} ${event.from} -> ${event.to}`);
+    broadcast(event);
+  }
+}, TICK_MS);
+
 server.listen(PORT, () => {
-  console.log(`lights listening on http://localhost:${PORT}`);
+  console.log(`lights listening on http://localhost:${PORT} (seed ${seed}, ${size} lights)`);
 });

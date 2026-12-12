@@ -1,29 +1,45 @@
-// Thin slice: render the placeholder snapshot as static lights.
-// The landscape, procedural placement, and animation land in later phases.
+// Thin slice: render the estate as it stands. Live transitions and the
+// landscape land in later phases; placement here is a provisional
+// deterministic scatter so a full estate stays legible.
 
-type Status = 'up' | 'down' | 'pending' | 'maintenance' | 'unknown';
-
-interface Snapshot {
-  at: number;
-  entities: Array<{ id: string; name: string; kind: string; status: Status }>;
-}
-
-// Fixed spots until procedural placement lands.
-const SPOTS: ReadonlyArray<readonly [number, number]> = [
-  [0.16, 0.54],
-  [0.25, 0.47],
-  [0.34, 0.56],
-  [0.43, 0.45],
-  [0.53, 0.51],
-  [0.62, 0.46],
-  [0.72, 0.55],
-  [0.85, 0.49],
-];
+import type { Entity, Snapshot, Status } from '../shared/model';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene');
 const ctx = canvas?.getContext('2d');
 
 let snapshot: Snapshot | null = null;
+
+// Provisional encoding: brightness carries status (UI.md). Warm means lit; a
+// light that goes out leaves a cool ember so its place stays findable.
+const LOOK: Record<Status, { core: string; dot: number; halo: string; glow: number }> = {
+  up: { core: '#ffcf99', dot: 1.7, halo: 'rgba(255, 187, 102, 0.5)', glow: 9 },
+  pending: { core: 'rgba(255, 207, 153, 0.6)', dot: 1.3, halo: 'rgba(255, 187, 102, 0.16)', glow: 6 },
+  maintenance: { core: 'rgba(255, 214, 160, 0.85)', dot: 1.4, halo: 'rgba(255, 187, 102, 0.3)', glow: 7 },
+  down: { core: 'rgba(168, 182, 204, 0.7)', dot: 1.2, halo: 'rgba(140, 155, 180, 0.12)', glow: 5 },
+  unknown: { core: 'rgba(190, 185, 170, 0.35)', dot: 1.1, halo: 'rgba(190, 185, 170, 0.05)', glow: 4 },
+};
+
+// Provisional placement: a band per source, deterministic from the entity id.
+// Theme-tied procedural placement replaces this later.
+function unitHash(text: string, salt: number): number {
+  let h = 2166136261 ^ salt;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967296;
+}
+
+function place(entities: Entity[]): Array<{ entity: Entity; x: number; y: number }> {
+  const sources = [...new Set(entities.map((e) => e.source))];
+  const index = new Map(sources.map((source, i) => [source, i]));
+  const band = 0.9 / Math.max(sources.length, 1);
+  return entities.map((entity) => {
+    const i = index.get(entity.source) ?? 0;
+    return {
+      entity,
+      x: 0.05 + band * (i + unitHash(entity.id, 1)),
+      y: 0.4 + 0.28 * unitHash(entity.id, 2),
+    };
+  });
+}
 
 function draw() {
   if (!canvas || !ctx || !snapshot) return;
@@ -32,39 +48,28 @@ function draw() {
   const h = canvas.clientHeight;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-
-  for (const [i, entity] of snapshot.entities.entries()) {
-    const [fx, fy] = SPOTS[i % SPOTS.length];
-    const x = fx * w;
-    const y = fy * h;
-    if (entity.status === 'up') {
-      lit(ctx, x, y);
-    } else {
-      dark(ctx, x, y);
-    }
+  for (const { entity, x, y } of place(snapshot.entities)) {
+    light(ctx, x * w, y * h, LOOK[entity.status]);
   }
 }
 
-function lit(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const r = 16;
-  const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
-  glow.addColorStop(0, 'rgba(255, 187, 102, 0.5)');
-  glow.addColorStop(1, 'rgba(255, 187, 102, 0)');
+function light(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  look: (typeof LOOK)[Status],
+) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, look.glow);
+  glow.addColorStop(0, look.halo);
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.arc(x, y, look.glow, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#ffcf99';
+  ctx.fillStyle = look.core;
   ctx.beginPath();
-  ctx.arc(x, y, 2.4, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function dark(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.fillStyle = 'rgba(150, 160, 178, 0.25)';
-  ctx.beginPath();
-  ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+  ctx.arc(x, y, look.dot, 0, Math.PI * 2);
   ctx.fill();
 }
 

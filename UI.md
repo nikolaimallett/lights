@@ -152,6 +152,12 @@ A light is lit, dark, dim, or pulsing — and that *is* the status. Never overla
 communicates it. This is Smell 3 on a canvas: a light may only animate when a real
 state changed.
 
+### A dark light stays findable
+
+A light that goes out leaves a faint, cool ember marking its place — visible at a
+glance, obviously dead, never confused with a dim `up`. An absence you can't see
+is not monitoring: the viewer must be able to find the dark among the lit.
+
 ### Warm is good, cold is bad
 
 A light's hue carries its trend, and the default theme reads it the way a home does:
