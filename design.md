@@ -1,0 +1,169 @@
+# lights — Design
+
+> A monitoring platform whose primary output is a view, not a dashboard.
+> It renders the status lights of your infrastructure as a night landscape.
+
+This file records the design choices: architecture, data model, ingestion,
+credentials, configuration, storage, and the streaming API. For milestones and how
+the UI behaves, see [`flows.md`](flows.md). For visual principles, see
+[`UI.md`](UI.md).
+
+---
+
+## Stack
+
+| Concern | Choice | Why |
+| :--- | :--- | :--- |
+| Language | Node / TypeScript | One language front and back; the world model is shared between server and view. |
+| Rendering | Canvas 2D | Plenty for many animated lights with glow. WebGL is overkill for the v1 scene; SVG/DOM chokes on animated lights. |
+| Transport | SSE | The view is a one-way stream of state. SSE is simpler than WebSocket and reconnects on its own. WebSocket shows up on the ingestion side (Uptime Kuma's Socket.IO), not the view. |
+
+## Architecture
+
+A small server does three things:
+
+1. **Ingests** state from configured sources — or, in v1, generates synthetic state.
+2. **Normalizes** everything into a shared world model.
+3. **Serves** the view and streams state changes to it.
+
+The view is only a client of the stream. It holds no source credentials and makes
+no direct calls to the monitoring tools; the server is the single point of
+ingestion.
+
+```
+[sources] --poll/push--> [server: ingest + normalize] --SSE/WS--> [view: Canvas 2D]
+```
+
+## World model
+
+Three concepts, in order of abstraction: **Source → Entity → Event.**
+
+### Source
+
+A configured connection to a monitoring tool (or, in v1, the synthetic generator).
+
+| Field | Notes |
+| :--- | :--- |
+| `id` | Stable identifier. |
+| `type` | `uptime-kuma` / `prometheus` / `beszel` / `synthetic`. |
+| `url` | Base URL of the source. |
+| `credentials` | A *reference* to credentials, never inline. See [Credentials](#credentials). |
+| `interval` | Poll interval. Kuma is real-time over Socket.IO and ignores this. |
+
+### Entity
+
+The smallest thing that gets a light.
+
+| Field | Notes |
+| :--- | :--- |
+| `id` | Stable identifier, derived from source + native id. |
+| `source` | Which source produced it. |
+| `name` | Human-readable label. |
+| `kind` | `host` / `service` / `endpoint` / `query`. Metadata, not a visual channel — hosts and services get the same light. |
+| `status` | `up` / `down` / `pending` / `maintenance` / `unknown`. |
+| `metrics` | Optional key/value (latency, cpu, …). |
+| `placement` | Scene-specific position. Computed and tied to the theme — not stored by the user. |
+
+### Event
+
+A state transition. The only thing allowed to animate.
+
+| Field | Notes |
+| :--- | :--- |
+| `entityId` | Which entity changed. |
+| `from` / `to` | The statuses involved. |
+| `at` | Timestamp. |
+| `delta` | Optional metric change that motivated the transition. |
+
+## Ingestion
+
+One adapter per source. Each adapter connects, discovers entities, maps them to
+the world model, diffs against the previous state, and emits events on
+transitions.
+
+### Uptime Kuma — Socket.IO
+
+Connect over Socket.IO and authenticate (`login` with username/password, or
+`loginByToken` with a JWT). Subscribe to the monitor list and heartbeat/status
+events; each monitor becomes an entity.
+
+> Socket.IO is Uptime Kuma's private, real-time interface — not a stable REST API.
+> It is the chosen path for real-time state. Fallbacks if it ever breaks: poll the
+> public status-page JSON (no auth, but only published monitors), or scrape
+> `/metrics`.
+
+### Prometheus — HTTP API
+
+Run configured PromQL queries against `/api/v1/query` (and `/api/v1/query_range`
+for history). Each query result becomes an entity/state.
+
+> Resolution: lights queries Prometheus directly via its HTTP API — the stable,
+> standard surface. Grafana is a visualization layer over a store like Prometheus; we
+> don't route through it. Prometheus is supported as a source even for operators who
+> don't run it today.
+
+### Beszel — PocketBase REST
+
+Authenticate (email/password or API token), then read the `systems` and
+`system_stats` collections. Each system becomes an entity.
+
+> Beszel's API structure can change between minor releases; pin the version and
+> re-check on upgrade.
+
+## Credentials
+
+Credentials are never stored inline in the source config and never committed. They
+are supplied out-of-band and referenced by name.
+
+- **Preferred:** environment variables (e.g. `LIGHTS_KUMA_TOKEN`,
+  `LIGHTS_BESZEL_TOKEN`).
+- **Alternative:** a gitignored `secrets.yml` that the config points at.
+
+The config holds a reference (`credentials: kuma`); the server resolves it at
+runtime. This keeps secrets out of version control and lets the same config work
+across machines.
+
+## Auth
+
+v1 is **LAN-only with no auth**. The view is read-only and shows nothing but status,
+so there's nothing sensitive to protect on a trusted network.
+
+- The server still holds source credentials (see [Credentials](#credentials)), so it
+  should not be exposed beyond the LAN.
+- There's one obvious place to slot a token middleware later, if that changes.
+- **v3+:** an SSO flow for people who self-host lights and expose it beyond their
+  LAN.
+
+## Configuration
+
+File-first. Sources — and later theme/placement preferences — live in a config
+file (YAML or TOML) that is the source of truth. A settings UI comes later (v2);
+the file stays authoritative until then.
+
+Placement is *not* configured per-entity by the user: it is generated
+procedurally and tied to the scene/theme.
+
+## Storage
+
+v1 keeps only current state plus the event stream in memory. Nothing is persisted.
+
+v2 adds a short ring buffer — roughly the last 24–48h of state and metrics per
+entity — to support subtle trends. In-memory or SQLite; decide in v2.
+
+## Streaming API
+
+The server streams state to the view. In v1 the stream carries:
+
+- The current set of entities (with status + metrics).
+- Events as they fire.
+
+Transport is SSE. The exact payload shape is an
+implementation detail to settle when we build it.
+
+## Open decisions
+
+- **Beszel version** to pin against — to be confirmed. (v2.)
+
+The rest of the original open list is settled and folded in above: transport is SSE,
+Prometheus is queried directly, auth is LAN-only for v1 (SSO in v3+), and the light
+encoding is recorded in [`UI.md`](UI.md) §6 and [`flows.md`](flows.md).
