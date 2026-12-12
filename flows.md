@@ -33,6 +33,20 @@ Settled while planning:
 - Kiosk mode toggles with `k` or `?kiosk=1`; `Esc` exits.
 - Roads and traffic are out of v1 — lights and terrain only.
 
+### v1.1 — Look-and-feel polish
+
+Post-v1 tuning of how the landscape reads. None of these block v1.
+
+- [ ] **Bleed.** The bloom is too wide — adjacent lights smear together and stop
+      reading as distinct points. Tighten the halo so each light stays its own.
+- [ ] **Ember presence.** `down` is still hard to spot; the ember needs enough
+      presence to be findable at a glance.
+- [ ] **Twinkle.** Lights read too solid and cartoon-y. They should shimmer
+      faintly — the way distant lights waver in valley air, or stars twinkle.
+      This brushes up against "Motion is event-driven" below: the shimmer has to
+      be motivated as atmosphere (part of the scene's lighting), not as
+      state-driven motion, or that rule needs an explicit carve-out.
+
 ### v2 — Real sources
 
 - [ ] Uptime Kuma adapter (Socket.IO).
