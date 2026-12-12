@@ -9,9 +9,10 @@ export interface World {
   readonly entities: ReadonlyMap<string, Entity>;
   /** Replace the world — what every stream connect sends. */
   applySnapshot(snapshot: Snapshot): void;
-  /** Apply one transition. Unknown entities are ignored; a reconnect's
-   *  snapshot resyncs (there is no replay buffer in v1). */
-  applyEvent(event: Event): void;
+  /** Apply one transition, returning it when applied. Unknown entities are
+   *  ignored (a reconnect's snapshot resyncs; there is no replay buffer in
+   *  v1). */
+  applyEvent(event: Event): Event | null;
   /** Subscribe to world changes; returns the unsubscribe function. */
   subscribe(listener: WorldListener): () => void;
 }
@@ -34,9 +35,10 @@ export function createWorld(): World {
     },
     applyEvent(event) {
       const entity = entities.get(event.entityId);
-      if (!entity) return;
+      if (!entity) return null;
       entities.set(event.entityId, { ...entity, status: event.to });
       notify();
+      return event;
     },
     subscribe(listener) {
       listeners.add(listener);

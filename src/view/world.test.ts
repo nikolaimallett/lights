@@ -23,10 +23,11 @@ describe('world', () => {
     expect(world.entities.get('b')?.status).toBe('down');
   });
 
-  it('applies a transition to the entity status', () => {
+  it('applies a transition to the entity status and returns it', () => {
     const world = createWorld();
     world.applySnapshot(snapshot(entity('a', 'up')));
-    world.applyEvent(transition('a', 'up', 'down'));
+    const event = transition('a', 'up', 'down');
+    expect(world.applyEvent(event)).toBe(event);
     expect(world.entities.get('a')?.status).toBe('down');
   });
 
@@ -42,7 +43,7 @@ describe('world', () => {
   it('ignores transitions for unknown entities', () => {
     const world = createWorld();
     world.applySnapshot(snapshot(entity('a', 'up')));
-    world.applyEvent(transition('ghost', 'up', 'down'));
+    expect(world.applyEvent(transition('ghost', 'up', 'down'))).toBeNull();
     expect(world.entities.size).toBe(1);
     expect(world.entities.get('a')?.status).toBe('up');
   });
