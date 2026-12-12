@@ -38,10 +38,6 @@ function shiftHue(look: Look, warmth: number): Look {
   };
 }
 
-export function lookFor(entity: Entity): Look {
-  return shiftHue(LOOKS[entity.status], warmthFor(entity));
-}
-
 // The one-shot motion of a transition: blend from one status to the other.
 export function transitionLook(from: Status, to: Status, warmth: number, t: number): Look {
   const blended: Look = {

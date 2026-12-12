@@ -4,8 +4,9 @@ import type { Entity, Event, Status } from '../shared/model';
 import { createWorld } from './world';
 import { place } from './placement';
 import { drawFarRidge, drawNearRidge, drawSky } from './scene';
-import { drawAnimated, drawStatic, lookFor, transitionLook, warmthFor } from './lights';
+import { drawAnimated, drawStatic, transitionLook, warmthFor } from './lights';
 import type { Look } from './theme';
+import { initKiosk } from './kiosk';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene');
 const ctx = canvas?.getContext('2d');
@@ -108,3 +109,4 @@ world.subscribe(invalidate);
 window.addEventListener('resize', fit);
 fit();
 requestAnimationFrame(frame);
+initKiosk();
