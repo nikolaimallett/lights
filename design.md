@@ -86,7 +86,9 @@ transitions.
 
 In v1 the only source is the synthetic generator, but it produces **multiple
 synthetic sources** — one per district — so placement-by-source is exercised
-exactly as it will be with real adapters.
+exactly as it will be with real adapters. The generator also lets each
+entity's latency drift around a slow baseline and exposes that drift as a
+`trend` metric — the signal behind the view's hue channel.
 
 ### Uptime Kuma — Socket.IO
 
@@ -173,7 +175,9 @@ The server streams state to the view. In v1 the stream carries:
 Transport is SSE. The shape:
 
 - `snapshot` — sent on every connect: the full current entity set. A reconnect
-  resyncs this way; there is no replay buffer and no `Last-Event-ID` in v1.
+  resyncs this way; there is no replay buffer and no `Last-Event-ID` in v1. It
+  is re-sent about every 30s too, so the trend behind the hue channel stays
+  current on a wall display that never reconnects.
 - `transition` — one per state change.
 - A heartbeat comment every ~25s keeps idle connections alive.
 

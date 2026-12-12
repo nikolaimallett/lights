@@ -9,6 +9,9 @@ const PORT = Number(process.env.PORT ?? 3000);
 const PUBLIC_DIR = join(import.meta.dirname, '..', '..', 'public');
 const TICK_MS = 2_000;
 const HEARTBEAT_MS = 25_000;
+// Re-sending the snapshot keeps the slow trend channel current on a wall
+// display that never reconnects.
+const SNAPSHOT_MS = 30_000;
 
 const seed = process.env.LIGHTS_SEED
   ? Number(process.env.LIGHTS_SEED)
@@ -18,8 +21,17 @@ const estate = createSyntheticEstate({ seed, size });
 
 const clients = new Set<ServerResponse>();
 
+function snapshotFrame() {
+  return `event: snapshot\ndata: ${JSON.stringify(estate.snapshot())}\n\n`;
+}
+
 function broadcast(event: Event) {
   const frame = `event: transition\ndata: ${JSON.stringify(event)}\n\n`;
+  for (const client of clients) client.write(frame);
+}
+
+function broadcastSnapshot() {
+  const frame = snapshotFrame();
   for (const client of clients) client.write(frame);
 }
 
@@ -44,7 +56,7 @@ const server = createServer(async (req, res) => {
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
     });
-    res.write(`event: snapshot\ndata: ${JSON.stringify(estate.snapshot())}\n\n`);
+    res.write(snapshotFrame());
     clients.add(res);
     const beat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
     req.on('close', () => {
@@ -74,6 +86,8 @@ setInterval(() => {
     broadcast(event);
   }
 }, TICK_MS);
+
+setInterval(broadcastSnapshot, SNAPSHOT_MS);
 
 server.listen(PORT, () => {
   console.log(`lights listening on http://localhost:${PORT} (seed ${seed}, ${size} lights)`);

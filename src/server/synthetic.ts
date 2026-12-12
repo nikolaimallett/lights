@@ -71,6 +71,12 @@ const RATES: Record<Status, Partial<Record<Status, number>>> = {
 const MIN_LATENCY = 2;
 const MAX_LATENCY = 4000;
 
+// How fast the latency baseline follows the walk. A slow baseline is what
+// makes "degrading" and "improving" mean something.
+const BASELINE_ALPHA = 0.05;
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
 function bootStatus(rng: () => number): Status {
   const roll = rng();
   let cumulative = 0;
@@ -121,6 +127,7 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
 
   const sources: Source[] = [];
   let entities: Entity[] = [];
+  const baselines = new Map<string, number>();
 
   DISTRICTS.forEach((district, index) => {
     sources.push({ id: district.id, type: 'synthetic' });
@@ -128,14 +135,18 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
       const word = district.words[i % district.words.length];
       const generation = Math.floor(i / district.words.length) + 1;
       const name = `${word}-${String(generation).padStart(2, '0')}`;
+      const id = `${district.id}:${name}`;
+      const status = bootStatus(rng);
+      const latency = Math.round((4 + rng() * 56) * 10) / 10;
       entities.push({
-        id: `${district.id}:${name}`,
+        id,
         source: district.id,
         name,
         kind: district.kind,
-        status: bootStatus(rng),
-        metrics: { latency: Math.round((4 + rng() * 56) * 10) / 10 },
+        status,
+        metrics: { latency, trend: 0 },
       });
+      baselines.set(id, latency);
     }
   });
 
@@ -152,6 +163,13 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
       entities = prev.map((entity) => {
         const metrics = { ...entity.metrics };
         metrics.latency = nextLatency(metrics.latency ?? 10, rng);
+        // The hue channel's signal: latency drifting above or below the slow
+        // baseline. Improving reads warm, degrading reads cold.
+        const baseline = baselines.get(entity.id) ?? metrics.latency;
+        baselines.set(entity.id, baseline + (metrics.latency - baseline) * BASELINE_ALPHA);
+        metrics.trend =
+          Math.round(clamp((baseline - metrics.latency) / Math.max(baseline, 1), -1, 1) * 100) /
+          100;
         return { ...entity, status: nextStatus(entity.status, rng), metrics };
       });
       return diff(prev, entities, now);

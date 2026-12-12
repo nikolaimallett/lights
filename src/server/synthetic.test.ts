@@ -47,6 +47,18 @@ describe('createSyntheticEstate', () => {
     expect(estate.snapshot(0).entities).toHaveLength(37);
   });
 
+  it('carries a bounded, drifting trend on every entity', () => {
+    const estate = createSyntheticEstate({ seed: 5, size: 40 });
+    expect(estate.snapshot(0).entities.every((e) => e.metrics?.trend === 0)).toBe(true);
+    for (let tick = 1; tick <= 30; tick++) estate.step(tick * 2000);
+    const trends = estate.snapshot(0).entities.map((e) => e.metrics?.trend ?? 0);
+    for (const trend of trends) {
+      expect(trend).toBeGreaterThanOrEqual(-1);
+      expect(trend).toBeLessThanOrEqual(1);
+    }
+    expect(new Set(trends).size).toBeGreaterThan(1);
+  });
+
   it('keeps every transition honest over many ticks', () => {
     const estate = createSyntheticEstate({ seed: 99, size: 120 });
     let previous = estate.snapshot(0).entities;
