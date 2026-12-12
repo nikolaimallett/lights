@@ -17,6 +17,9 @@ the UI behaves, see [`flows.md`](flows.md). For visual principles, see
 | Language | Node / TypeScript | One language front and back; the world model is shared between server and view. |
 | Rendering | Canvas 2D | Plenty for many animated lights with glow. WebGL is overkill for the v1 scene; SVG/DOM chokes on animated lights. |
 | Transport | SSE | The view is a one-way stream of state. SSE is simpler than WebSocket and reconnects on its own. WebSocket shows up on the ingestion side (Uptime Kuma's Socket.IO), not the view. |
+| Server | `node:http`, no framework | It serves a static page and one SSE endpoint. A framework is surplus machinery for that. |
+| Build | npm + `tsx` + `esbuild` | `tsx` runs the server's TypeScript directly; `esbuild` bundles the view. No bundler ceremony for a single canvas file. |
+| Tests | vitest, minimal | Generator determinism and transition diffing are where bugs would silently corrupt the scene. Everything else is visual. |
 
 ## Architecture
 
@@ -62,7 +65,7 @@ The smallest thing that gets a light.
 | `kind` | `host` / `service` / `endpoint` / `query`. Metadata, not a visual channel — hosts and services get the same light. |
 | `status` | `up` / `down` / `pending` / `maintenance` / `unknown`. |
 | `metrics` | Optional key/value (latency, cpu, …). |
-| `placement` | Scene-specific position. Computed and tied to the theme — not stored by the user. |
+| `placement` | Scene-specific position. Computed client-side, deterministically from the entity id, and tied to the theme — the server stays theme-agnostic. Not stored by the user. |
 
 ### Event
 
@@ -80,6 +83,10 @@ A state transition. The only thing allowed to animate.
 One adapter per source. Each adapter connects, discovers entities, maps them to
 the world model, diffs against the previous state, and emits events on
 transitions.
+
+In v1 the only source is the synthetic generator, but it produces **multiple
+synthetic sources** — one per district — so placement-by-source is exercised
+exactly as it will be with real adapters.
 
 ### Uptime Kuma — Socket.IO
 
@@ -109,6 +116,12 @@ Authenticate (email/password or API token), then read the `systems` and
 
 > Beszel's API structure can change between minor releases; pin the version and
 > re-check on upgrade.
+
+### Network tap — v2+
+
+Roads and traffic are real data, and the ideal source is a network tap:
+observed traffic types — broadcast, TCP, UDP — map to kinds of traffic on the
+roads. Deferred past v1; v1 is lights and terrain only.
 
 ## Credentials
 
@@ -157,8 +170,14 @@ The server streams state to the view. In v1 the stream carries:
 - The current set of entities (with status + metrics).
 - Events as they fire.
 
-Transport is SSE. The exact payload shape is an
-implementation detail to settle when we build it.
+Transport is SSE. The shape:
+
+- `snapshot` — sent on every connect: the full current entity set. A reconnect
+  resyncs this way; there is no replay buffer and no `Last-Event-ID` in v1.
+- `transition` — one per state change.
+- A heartbeat comment every ~25s keeps idle connections alive.
+
+Exact payload fields are an implementation detail.
 
 ## Open decisions
 

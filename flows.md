@@ -22,6 +22,17 @@ done:
 - [ ] Event-driven animation for state transitions.
 - [ ] Wall-display (kiosk) mode.
 
+Settled while planning:
+
+- Tooling: npm, `tsx` for the server, `esbuild` for the view bundle, `node:http`
+  with no framework; vitest for generator determinism and transition diffing.
+- The generator produces multiple synthetic sources — one per district — so
+  placement-by-source is exercised before real adapters land.
+- Placement is computed client-side, deterministically from the entity id; the
+  server stays theme-agnostic.
+- Kiosk mode toggles with `k` or `?kiosk=1`; `Esc` exits.
+- Roads and traffic are out of v1 — lights and terrain only.
+
 ### v2 — Real sources
 
 - [ ] Uptime Kuma adapter (Socket.IO).
@@ -29,6 +40,8 @@ done:
 - [ ] Beszel adapter.
 - [ ] File-first source config (and a settings UI later).
 - [ ] Short ring-buffer history for subtle trends.
+- [ ] Roads and traffic from real data — ideally a network-tap source whose
+      observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
 - [ ] Weather / season / time-of-day shifts (motivated).
 
 ### v3 — Sharing it
@@ -75,5 +88,7 @@ are deferred; if they return, they must stay quiet and retreat when not in use.
 
 ### Wall-display (kiosk) mode
 
-The same scene, full-screen, with no chrome and no interaction. It auto-refreshes
-and is meant to sit on a wall and be looked at.
+The same scene, full-screen, with no chrome and no interaction. Toggled with `k`
+or `?kiosk=1`; `Esc` exits. The cursor hides when idle, and the page reloads
+gently every few hours so a wall display never accumulates drift. It is meant to
+sit on a wall and be looked at.
