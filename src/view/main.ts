@@ -33,7 +33,7 @@ function activeLook(entity: Entity, now: number): Look | null {
   if (!anim) return null;
   const t = (now - anim.start) / ANIM_MS;
   if (t >= 1) return null;
-  return transitionLook(anim.from, anim.to, warmthFor(entity), t);
+  return transitionLook(entity, anim.from, anim.to, warmthFor(entity), t);
 }
 
 function hasMaintenance() {

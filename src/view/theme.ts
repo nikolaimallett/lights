@@ -24,6 +24,18 @@ export const LOOKS: Record<Status, Look> = {
   unknown: { rgb: [185, 180, 165], coreAlpha: 0.35, haloAlpha: 0.05, dot: 1.1, glow: 4 },
 };
 
+// Warm color-temperature anchors for the lit statuses. Real towns don't run on
+// one sodium bulb — lights vary from deep amber to pale warm white. Each light
+// picks one deterministically (by its id), so the estate has texture instead of
+// a monochrome. All anchors stay warm: the coziness rule still holds.
+export const WARM_TONES: readonly (readonly [number, number, number])[] = [
+  [255, 152, 64], // deep sodium amber
+  [255, 178, 96], // amber
+  [255, 199, 128], // warm amber — the scene's anchor
+  [255, 216, 160], // warm yellow
+  [255, 230, 190], // pale warm white
+];
+
 export const SKY = {
   top: '#04060c',
   horizon: '#0c1220',

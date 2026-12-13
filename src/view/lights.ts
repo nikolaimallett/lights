@@ -2,7 +2,8 @@
 // trend (UI.md); only real transitions animate.
 
 import type { Entity, Status } from '../shared/model';
-import { LOOKS, type Look } from './theme';
+import { unitHash } from './placement';
+import { LOOKS, WARM_TONES, type Look } from './theme';
 
 // Bake sprites at 2x so halos stay crisp on retina.
 const SUPER = 2;
@@ -25,6 +26,23 @@ export function warmthFor(entity: Entity): number {
   return trend > 1 / 3 ? 1 : trend < -1 / 3 ? -1 : 0;
 }
 
+// A lit light's color temperature is a property of the fixture, picked
+// deterministically from its id so the estate has texture instead of one bulb
+// repeated. Only lit statuses carry it — an ember or a faint light already
+// reads its own story. -1 means "no warm tone".
+const WARM_SALT = 11;
+
+function toneIndexFor(entity: Entity, status: Status): number {
+  if (status !== 'up' && status !== 'pending' && status !== 'maintenance') return -1;
+  const idx = Math.floor(unitHash(entity.id, WARM_SALT) * WARM_TONES.length);
+  return Math.min(idx, WARM_TONES.length - 1);
+}
+
+function lightRgb(entity: Entity, status: Status): [number, number, number] {
+  const tone = toneIndexFor(entity, status);
+  return tone >= 0 ? [...WARM_TONES[tone]] : LOOKS[status].rgb;
+}
+
 function shiftHue(look: Look, warmth: number): Look {
   if (warmth === 0) return look;
   const [r, g, b] = look.rgb;
@@ -38,18 +56,29 @@ function shiftHue(look: Look, warmth: number): Look {
   };
 }
 
-// The one-shot motion of a transition: blend from one status to the other.
-export function transitionLook(from: Status, to: Status, warmth: number, t: number): Look {
+// The one-shot motion of a transition: blend from one status to the other,
+// easing the settle. Each side keeps the light's own color temperature when
+// it is lit.
+export function transitionLook(
+  entity: Entity,
+  from: Status,
+  to: Status,
+  warmth: number,
+  t: number,
+): Look {
+  const e = easeOutCubic(t);
+  const fromRgb = lightRgb(entity, from);
+  const toRgb = lightRgb(entity, to);
   const blended: Look = {
     rgb: [
-      lerp(LOOKS[from].rgb[0], LOOKS[to].rgb[0], t),
-      lerp(LOOKS[from].rgb[1], LOOKS[to].rgb[1], t),
-      lerp(LOOKS[from].rgb[2], LOOKS[to].rgb[2], t),
+      lerp(fromRgb[0], toRgb[0], e),
+      lerp(fromRgb[1], toRgb[1], e),
+      lerp(fromRgb[2], toRgb[2], e),
     ],
-    coreAlpha: lerp(LOOKS[from].coreAlpha, LOOKS[to].coreAlpha, t),
-    haloAlpha: lerp(LOOKS[from].haloAlpha, LOOKS[to].haloAlpha, t),
-    dot: lerp(LOOKS[from].dot, LOOKS[to].dot, t),
-    glow: lerp(LOOKS[from].glow, LOOKS[to].glow, t),
+    coreAlpha: lerp(LOOKS[from].coreAlpha, LOOKS[to].coreAlpha, e),
+    haloAlpha: lerp(LOOKS[from].haloAlpha, LOOKS[to].haloAlpha, e),
+    dot: lerp(LOOKS[from].dot, LOOKS[to].dot, e),
+    glow: lerp(LOOKS[from].glow, LOOKS[to].glow, e),
   };
   return shiftHue(blended, warmth);
 }
@@ -58,12 +87,13 @@ export function transitionLook(from: Status, to: Status, warmth: number, t: numb
 // hundreds of freshly built radial gradients.
 const sprites = new Map<string, { canvas: HTMLCanvasElement; look: Look }>();
 
-function sprite(status: Status, warmth: number) {
-  const key = `${status}:${warmth}`;
+function sprite(entity: Entity, warmth: number) {
+  const status = entity.status;
+  const key = `${status}:${warmth}:${toneIndexFor(entity, status)}`;
   const cached = sprites.get(key);
   if (cached) return cached;
 
-  const look = shiftHue(LOOKS[status], warmth);
+  const look = shiftHue({ ...LOOKS[status], rgb: lightRgb(entity, status) }, warmth);
   const size = Math.ceil(look.glow * 2 * SUPER);
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -96,7 +126,7 @@ export function drawStatic(
   entity: Entity,
   now: number,
 ) {
-  const { canvas, look } = sprite(entity.status, warmthFor(entity));
+  const { canvas, look } = sprite(entity, warmthFor(entity));
   const alpha =
     entity.status === 'maintenance'
       ? 0.72 + 0.28 * Math.sin((now * Math.PI * 2) / BREATH_MS)

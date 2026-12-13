@@ -37,6 +37,10 @@ Settled while planning:
 
 Post-v1 tuning of how the landscape reads. None of these block v1.
 
+- [x] **Monochrome.** Every lit light was the same warm color. Each now picks a
+      color temperature deterministically from its id — deep sodium amber through
+      pale warm white — so the estate reads as many lights, not one repeated. All
+      anchors stay warm; the coziness rule still holds.
 - [ ] **Bleed.** The bloom is too wide — adjacent lights smear together and stop
       reading as distinct points. Tighten the halo so each light stays its own.
 - [ ] **Ember presence.** `down` is still hard to spot; the ember needs enough
