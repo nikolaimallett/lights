@@ -17,11 +17,11 @@ export interface Look {
 // Brightness carries status (UI.md): warm means lit; a light that goes out
 // leaves a cool ember so its place stays findable.
 export const LOOKS: Record<Status, Look> = {
-  up: { rgb: [255, 197, 128], coreAlpha: 1.0, haloAlpha: 0.5, dot: 1.7, glow: 9 },
-  pending: { rgb: [255, 197, 128], coreAlpha: 0.55, haloAlpha: 0.16, dot: 1.3, glow: 6 },
-  maintenance: { rgb: [255, 205, 150], coreAlpha: 0.85, haloAlpha: 0.3, dot: 1.4, glow: 7 },
-  down: { rgb: [165, 180, 205], coreAlpha: 0.7, haloAlpha: 0.12, dot: 1.2, glow: 5 },
-  unknown: { rgb: [185, 180, 165], coreAlpha: 0.35, haloAlpha: 0.05, dot: 1.1, glow: 4 },
+  up: { rgb: [255, 197, 128], coreAlpha: 1.0, haloAlpha: 0.5, dot: 1.7, glow: 7 },
+  pending: { rgb: [255, 197, 128], coreAlpha: 0.55, haloAlpha: 0.16, dot: 1.3, glow: 5 },
+  maintenance: { rgb: [255, 205, 150], coreAlpha: 0.85, haloAlpha: 0.3, dot: 1.4, glow: 5.5 },
+  down: { rgb: [158, 176, 208], coreAlpha: 0.9, haloAlpha: 0.2, dot: 1.5, glow: 4.5 },
+  unknown: { rgb: [185, 180, 165], coreAlpha: 0.35, haloAlpha: 0.05, dot: 1.1, glow: 3.5 },
 };
 
 // Warm color-temperature anchors for the lit statuses. Real towns don't run on

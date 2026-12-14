@@ -41,9 +41,9 @@ Post-v1 tuning of how the landscape reads. None of these block v1.
       color temperature deterministically from its id — deep sodium amber through
       pale warm white — so the estate reads as many lights, not one repeated. All
       anchors stay warm; the coziness rule still holds.
-- [ ] **Bleed.** The bloom is too wide — adjacent lights smear together and stop
+- [x] **Bleed.** The bloom is too wide — adjacent lights smear together and stop
       reading as distinct points. Tighten the halo so each light stays its own.
-- [ ] **Ember presence.** `down` is still hard to spot; the ember needs enough
+- [x] **Ember presence.** `down` is still hard to spot; the ember needs enough
       presence to be findable at a glance.
 - [ ] **Twinkle.** Lights read too solid and cartoon-y. They should shimmer
       faintly — the way distant lights waver in valley air, or stars twinkle.

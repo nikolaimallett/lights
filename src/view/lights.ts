@@ -18,6 +18,14 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
+// Tight falloff: the glow hugs the core so neighbouring lights stay distinct
+// instead of smearing together (v1.1: bleed).
+function haloStops(g: CanvasGradient, rgb: readonly [number, number, number], alpha: number) {
+  g.addColorStop(0, rgba(rgb, alpha));
+  g.addColorStop(0.45, rgba(rgb, alpha * 0.32));
+  g.addColorStop(1, rgba(rgb, 0));
+}
+
 // Hue carries trend: warm reads as good, cold as bad. Lit statuses drift with
 // their trend; an ember or a faint light already reads its own story.
 export function warmthFor(entity: Entity): number {
@@ -102,8 +110,7 @@ function sprite(entity: Entity, warmth: number) {
   const c = size / 2;
 
   const glow = g.createRadialGradient(c, c, 0, c, c, c);
-  glow.addColorStop(0, rgba(look.rgb, look.haloAlpha));
-  glow.addColorStop(1, rgba(look.rgb, 0));
+  haloStops(glow, look.rgb, look.haloAlpha);
   g.fillStyle = glow;
   g.beginPath();
   g.arc(c, c, c, 0, Math.PI * 2);
@@ -140,8 +147,7 @@ export function drawStatic(
 // and it keeps the in-flight blend smooth.
 export function drawAnimated(ctx: CanvasRenderingContext2D, x: number, y: number, look: Look) {
   const glow = ctx.createRadialGradient(x, y, 0, x, y, look.glow);
-  glow.addColorStop(0, rgba(look.rgb, look.haloAlpha));
-  glow.addColorStop(1, rgba(look.rgb, 0));
+  haloStops(glow, look.rgb, look.haloAlpha);
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(x, y, look.glow, 0, Math.PI * 2);
