@@ -92,7 +92,7 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
   a color swap. Themes support palette tweaks.
 - **Scenes are swappable.** The view resolves a scene from `?theme=` — the
   valley by default, the aquarium on request. The server never knows which
-  one is drawing.
+  one is drawing. Per-theme roadmaps live in [`themes.md`](themes.md).
 - **One light, three channels.** Every entity is the same light shape; what it means
   is carried by three independent channels. **Placement** says which district it lives
   in — which source it came from. **Brightness and pulse** say its status. **Hue** says

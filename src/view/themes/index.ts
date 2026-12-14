@@ -1,7 +1,8 @@
 // A theme is a full landscape: terrain, lighting, placement, motion (UI.md) —
 // not a palette swap. Scenes register here; the view resolves one from
 // ?theme= and otherwise never knows which it is drawing. The server stays
-// theme-agnostic.
+// theme-agnostic. Per-theme roadmaps — what each scene wants next — live in
+// themes.md.
 
 import type { Entity, Status } from '../../shared/model';
 import { tankTheme } from './tank';
