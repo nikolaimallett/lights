@@ -47,6 +47,13 @@ describe('createSyntheticEstate', () => {
     expect(estate.snapshot(0).entities).toHaveLength(37);
   });
 
+  it('assigns every entity a probe, spread across species', () => {
+    const estate = createSyntheticEstate({ seed: 11 });
+    const { entities } = estate.snapshot(0);
+    expect(entities.every((e) => e.probe !== undefined)).toBe(true);
+    expect(new Set(entities.map((e) => e.probe)).size).toBe(4);
+  });
+
   it('carries a bounded, drifting trend on every entity', () => {
     const estate = createSyntheticEstate({ seed: 5, size: 40 });
     expect(estate.snapshot(0).entities.every((e) => e.metrics?.trend === 0)).toBe(true);

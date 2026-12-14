@@ -33,6 +33,10 @@ The view is only a client of the stream. It holds no source credentials and make
 no direct calls to the monitoring tools; the server is the single point of
 ingestion.
 
+The view resolves its scene from `?theme=` — a theme is a full landscape
+registered client-side (terrain, lighting, placement, motion), and the server
+never knows which one is drawing.
+
 ```
 [sources] --poll/push--> [server: ingest + normalize] --SSE/WS--> [view: Canvas 2D]
 ```
@@ -63,6 +67,7 @@ The smallest thing that gets a light.
 | `source` | Which source produced it. |
 | `name` | Human-readable label. |
 | `kind` | `host` / `service` / `endpoint` / `query`. Metadata, not a visual channel — hosts and services get the same light. |
+| `probe` | How the entity is monitored — `ping` / `http` / `tcp` / `dns`. Optional; the aquarium reads it as fish species, the valley ignores it. |
 | `status` | `up` / `down` / `pending` / `maintenance` / `unknown`. |
 | `metrics` | Optional key/value (latency, cpu, …). |
 | `placement` | Scene-specific position. Computed client-side, deterministically from the entity id, and tied to the theme — the server stays theme-agnostic. Not stored by the user. |

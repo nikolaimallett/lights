@@ -2,7 +2,7 @@
 // default scene — a night valley seen from a ridge. Palette tweaks adjust the
 // constants here; the terrain and lighting ride with the theme.
 
-import type { Status } from '../shared/model';
+import type { Status } from '../../../shared/model';
 
 export interface Look {
   rgb: [number, number, number];

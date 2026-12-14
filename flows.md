@@ -50,6 +50,18 @@ Post-v1 tuning of how the landscape reads. None of these block v1.
       atmosphere (part of the scene's lighting), not state-driven motion: see
       "Motion is event-driven" below and the shimmer rule in UI.md.
 
+### v1.2 — A second scene: the aquarium
+
+- [x] A theme registry: scenes register behind one interface; the valley is
+      theme one, the aquarium theme two; `?theme=` picks one and an unknown
+      value falls back quietly.
+- [x] A `probe` on the world model — how an entity is monitored — assigned by
+      the synthetic generator; `kind` stays non-visual.
+- [x] The aquarium: water, gravel, flora; species read the probe, coloration
+      is the individual's (id-derived, meaningless, stable across reloads),
+      swim speed is bent by trend, a dead service is belly-up on the gravel.
+- [x] Wall-display mode in the aquarium: `?theme=tank&kiosk=1`.
+
 ### v2 — Real sources
 
 - [ ] Uptime Kuma adapter (Socket.IO).
@@ -78,16 +90,26 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
   not by hand, and not on a grid.
 - **Theme = scene.** A theme is a full landscape (terrain, palette, lighting), not
   a color swap. Themes support palette tweaks.
+- **Scenes are swappable.** The view resolves a scene from `?theme=` — the
+  valley by default, the aquarium on request. The server never knows which
+  one is drawing.
 - **One light, three channels.** Every entity is the same light shape; what it means
   is carried by three independent channels. **Placement** says which district it lives
   in — which source it came from. **Brightness and pulse** say its status. **Hue** says
   its trend: warm reads as good, cold as bad (the coziness rule, in [`UI.md`](UI.md)).
   Hosts never look different from services.
+- **The aquarium reads its own channels.** Species come from the monitor type
+  (`probe`); coloration is the individual's and means nothing; swim speed is
+  the trend channel; posture is the status channel. A dead service is
+  belly-up on the gravel — the ember rule's tank equivalent.
 - **Roads and traffic are real data.** They move only when the underlying metric
   moves.
 - **Motion is event-driven.** Only state transitions animate. The one exception
   is the atmospheric shimmer (v1.1): a faint twinkle on lit lights, part of how
-  the light is drawn — texture, not a signal. It carries no state.
+  the light is drawn — texture, not a signal. It carries no state. In a scene
+  whose medium is motion — the aquarium — the creature's own movement is its
+  rendering, and what matters is that its rate is driven by real data; water
+  texture (caustics, swaying kelp) is the tank's shimmer.
 
 ### Flows
 

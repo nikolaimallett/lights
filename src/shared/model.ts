@@ -17,6 +17,9 @@ export type Status = 'up' | 'down' | 'pending' | 'maintenance' | 'unknown';
 
 export type Kind = 'host' | 'service' | 'endpoint' | 'query';
 
+/** How an entity is monitored — the aquarium's species channel. */
+export type Probe = 'ping' | 'http' | 'tcp' | 'dns';
+
 export interface Entity {
   /** Stable identifier, derived from source + native id. */
   id: string;
@@ -24,6 +27,9 @@ export interface Entity {
   source: string;
   name: string;
   kind: Kind;
+  /** How the entity is checked. Scenes that read it fall back quietly
+   *  without one; `kind` stays off the canvas. */
+  probe?: Probe;
   status: Status;
   metrics?: Record<string, number>;
 }

@@ -1,8 +1,8 @@
 // How a light looks and moves. Brightness carries status and hue carries
 // trend (UI.md); only real transitions animate.
 
-import type { Entity, Status } from '../shared/model';
-import { unitHash } from './placement';
+import type { Entity, Status } from '../../../shared/model';
+import { unitHash } from '../../hash';
 import { LOOKS, WARM_TONES, type Look } from './theme';
 
 // Bake sprites at 2x so halos stay crisp on retina.

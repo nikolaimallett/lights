@@ -1,20 +1,19 @@
-// The estate, live: a world store fed by the stream, drawn as a landscape.
+// The estate, live: a world store fed by the stream, drawn as a scene.
+// Which scene is the theme's business (UI.md); this file stays theme-agnostic.
 
 import type { Entity, Event, Status } from '../shared/model';
 import { createWorld } from './world';
-import { place } from './placement';
-import { drawFarRidge, drawNearRidge, drawSky } from './scene';
-import { drawAnimated, drawStatic, transitionLook, warmthFor } from './lights';
-import type { Look } from './theme';
+import { resolveTheme, type Transition } from './themes';
 import { initKiosk } from './kiosk';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene');
 const ctx = canvas?.getContext('2d');
 
 const world = createWorld();
+const theme = resolveTheme(new URLSearchParams(location.search));
 
 // One-shot motion: only real transitions animate (UI.md). Each in-flight
-// transition blends its light from one status to the other, once.
+// transition is handed to the theme, which renders its own blend, once.
 const ANIM_MS = 900;
 const animations = new Map<string, { from: Status; to: Status; start: number }>();
 
@@ -28,12 +27,12 @@ function prune(now: number) {
   }
 }
 
-function activeLook(entity: Entity, now: number): Look | null {
+function activeAnim(entity: Entity, now: number): Transition | null {
   const anim = animations.get(entity.id);
   if (!anim) return null;
   const t = (now - anim.start) / ANIM_MS;
   if (t >= 1) return null;
-  return transitionLook(entity, anim.from, anim.to, warmthFor(entity), t);
+  return { from: anim.from, to: anim.to, t };
 }
 
 function draw(now: number) {
@@ -44,25 +43,15 @@ function draw(now: number) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  drawSky(ctx, w, h);
-  drawFarRidge(ctx, w, h);
-
-  for (const { entity, x, y } of place([...world.entities.values()])) {
-    const px = x * w;
-    const py = y * h;
-    const anim = activeLook(entity, now);
-    if (anim) {
-      drawAnimated(ctx, px, py, anim);
-    } else {
-      drawStatic(ctx, px, py, entity, now);
-    }
+  theme.drawBackdrop(ctx, w, h, now);
+  for (const { entity, x, y } of theme.place([...world.entities.values()])) {
+    theme.drawEntity(ctx, x * w, y * h, entity, now, activeAnim(entity, now), w, h);
   }
-
-  drawNearRidge(ctx, w, h);
+  theme.drawForeground(ctx, w, h, now);
 }
 
-// Render loop: the scene is alive — lit lights shimmer — so it redraws every
-// frame. There is no idle.
+// Render loop: the scene is alive — fish swim, water moves — so it redraws
+// every frame. There is no idle.
 function frame(now: number) {
   prune(now);
   draw(now);

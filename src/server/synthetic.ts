@@ -1,4 +1,4 @@
-import type { Entity, Event, Kind, Source, Snapshot, Status } from '../shared/model';
+import type { Entity, Event, Kind, Probe, Source, Snapshot, Status } from '../shared/model';
 import { diff } from './world';
 
 /** A small deterministic PRNG (mulberry32) so estates are reproducible by seed. */
@@ -18,6 +18,10 @@ interface District {
   kind: Kind;
   share: number;
   words: string[];
+  /** How this district's entities are monitored — the aquarium's species
+   *  channel. Mixes are district-biased so every probe appears somewhere and
+   *  placement-by-source and species are both exercised. */
+  probeMix: ReadonlyArray<readonly [Probe, number]>;
 }
 
 // Four districts, one per synthetic source, so placement-by-source is
@@ -28,24 +32,44 @@ const DISTRICTS: readonly District[] = [
     kind: 'host',
     share: 0.3,
     words: ['atlas', 'nyx', 'orin', 'vesper', 'sol', 'ember', 'kite', 'moth'],
+    probeMix: [
+      ['ping', 0.7],
+      ['tcp', 0.2],
+      ['http', 0.1],
+    ],
   },
   {
     id: 'old-town',
     kind: 'service',
     share: 0.27,
     words: ['ledger', 'forge', 'relay', 'quarry', 'beacon', 'cellar', 'kiln', 'press'],
+    probeMix: [
+      ['tcp', 0.6],
+      ['http', 0.3],
+      ['ping', 0.1],
+    ],
   },
   {
     id: 'lakeside',
     kind: 'endpoint',
     share: 0.23,
     words: ['harbor', 'reed', 'drift', 'canal', 'sluice', 'jetty', 'ferry', 'inlet'],
+    probeMix: [
+      ['http', 0.7],
+      ['dns', 0.2],
+      ['tcp', 0.1],
+    ],
   },
   {
     id: 'pines',
     kind: 'query',
     share: 0.2,
     words: ['pine', 'cedar', 'hollow', 'spruce', 'birch', 'aspen', 'juniper', 'larch'],
+    probeMix: [
+      ['dns', 0.5],
+      ['ping', 0.25],
+      ['http', 0.25],
+    ],
   },
 ];
 
@@ -97,6 +121,16 @@ function nextStatus(status: Status, rng: () => number): Status {
   return status;
 }
 
+function pickProbe(mix: ReadonlyArray<readonly [Probe, number]>, rng: () => number): Probe {
+  const roll = rng();
+  let cumulative = 0;
+  for (const [probe, weight] of mix) {
+    cumulative += weight;
+    if (roll < cumulative) return probe;
+  }
+  return mix[mix.length - 1][0];
+}
+
 function nextLatency(latency: number, rng: () => number): number {
   let next = latency + latency * (rng() - 0.5) * 0.25;
   if (rng() < 0.003) next *= 2 + rng() * 6; // rare spike
@@ -143,6 +177,7 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
         source: district.id,
         name,
         kind: district.kind,
+        probe: pickProbe(district.probeMix, rng),
         status,
         metrics: { latency, trend: 0 },
       });

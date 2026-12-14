@@ -165,7 +165,9 @@ the scene that asks nothing of the estate.
 
 A light that goes out leaves a faint, cool ember marking its place — visible at a
 glance, obviously dead, never confused with a dim `up`. An absence you can't see
-is not monitoring: the viewer must be able to find the dark among the lit.
+is not monitoring: the viewer must be able to find the dark among the lit. In
+the aquarium the ember is a belly-up fish on the gravel: obviously dead, never
+confused with a dim `up`.
 
 ### Warm is good, cold is bad
 
@@ -185,7 +187,25 @@ road doesn't correspond to a metric, it's an unmotivated camera move. Cut it.
 
 Swapping a theme is not swapping a color palette. A theme is a full landscape:
 terrain, lighting, placement, and mood, with placement tied to the scene. A theme
-that only recolors the lights is a palette tweak, not a theme.
+that only recolors the lights is a palette tweak, not a theme. Scenes register
+behind one interface; the view resolves one from `?theme=`. The server never
+knows which scene it is feeding.
+
+### A scene's medium sets its motion
+
+Only real transitions animate — that governs state-driven motion. In a scene
+whose medium is motion, the creature's own movement is its rendering, and what
+matters is that its *rate* is driven by real data: in the aquarium, swim speed
+rides the trend channel and a dead fish is still. Water texture — caustics,
+swaying kelp — is the tank's shimmer: part of how the scene is drawn, carrying
+no state.
+
+### A scene may read a channel the valley ignores
+
+The valley draws every entity the same shape. The aquarium reads the monitor
+type as species and lets coloration be the individual's — decorative,
+meaningless, stable across reloads. A channel is motivated when the scene needs
+it to carry something the estate actually has.
 
 ### The view is the primary output
 
