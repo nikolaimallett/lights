@@ -45,11 +45,10 @@ Post-v1 tuning of how the landscape reads. None of these block v1.
       reading as distinct points. Tighten the halo so each light stays its own.
 - [x] **Ember presence.** `down` is still hard to spot; the ember needs enough
       presence to be findable at a glance.
-- [ ] **Twinkle.** Lights read too solid and cartoon-y. They should shimmer
-      faintly — the way distant lights waver in valley air, or stars twinkle.
-      This brushes up against "Motion is event-driven" below: the shimmer has to
-      be motivated as atmosphere (part of the scene's lighting), not as
-      state-driven motion, or that rule needs an explicit carve-out.
+- [x] **Twinkle.** Lights read too solid and cartoon-y. They now shimmer faintly
+      — the way distant lights waver in valley air, or stars twinkle. Resolved as
+      atmosphere (part of the scene's lighting), not state-driven motion: see
+      "Motion is event-driven" below and the shimmer rule in UI.md.
 
 ### v2 — Real sources
 
@@ -86,7 +85,9 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
   Hosts never look different from services.
 - **Roads and traffic are real data.** They move only when the underlying metric
   moves.
-- **Motion is event-driven.** Only state transitions animate.
+- **Motion is event-driven.** Only state transitions animate. The one exception
+  is the atmospheric shimmer (v1.1): a faint twinkle on lit lights, part of how
+  the light is drawn — texture, not a signal. It carries no state.
 
 ### Flows
 

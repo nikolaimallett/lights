@@ -126,6 +126,19 @@ function sprite(entity: Entity, warmth: number) {
   return entry;
 }
 
+// Atmospheric shimmer: distant lights waver in valley air, the way stars
+// twinkle. It's texture — part of how a lit light is drawn — not a signal.
+const TWINKLE_AMPLITUDE = 0.06;
+
+function twinkle(entity: Entity, now: number): number {
+  const phase = unitHash(entity.id, 23) * Math.PI * 2;
+  const t = now / 1000;
+  // Two slow waves at incommensurate rates beat into an organic shimmer.
+  const wave = Math.sin(t * 2.6 + phase) * 0.6 + Math.sin(t * 3.9 + phase * 1.7) * 0.4;
+  // Dim only, never above the base: globalAlpha is capped at 1.
+  return 1 - TWINKLE_AMPLITUDE * (0.5 - 0.5 * wave);
+}
+
 export function drawStatic(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -134,10 +147,14 @@ export function drawStatic(
   now: number,
 ) {
   const { canvas, look } = sprite(entity, warmthFor(entity));
-  const alpha =
-    entity.status === 'maintenance'
-      ? 0.72 + 0.28 * Math.sin((now * Math.PI * 2) / BREATH_MS)
-      : 1;
+  let alpha = 1;
+  if (entity.status === 'maintenance') {
+    alpha = 0.72 + 0.28 * Math.sin((now * Math.PI * 2) / BREATH_MS);
+  }
+  // Lit lights shimmer in the valley air; an ember or a faint light holds still.
+  if (entity.status !== 'down' && entity.status !== 'unknown') {
+    alpha *= twinkle(entity, now);
+  }
   ctx.globalAlpha = alpha;
   ctx.drawImage(canvas, x - look.glow, y - look.glow, look.glow * 2, look.glow * 2);
   ctx.globalAlpha = 1;

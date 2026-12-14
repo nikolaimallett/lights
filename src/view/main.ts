@@ -36,13 +36,6 @@ function activeLook(entity: Entity, now: number): Look | null {
   return transitionLook(entity, anim.from, anim.to, warmthFor(entity), t);
 }
 
-function hasMaintenance() {
-  for (const entity of world.entities.values()) {
-    if (entity.status === 'maintenance') return true;
-  }
-  return false;
-}
-
 function draw(now: number) {
   if (!canvas || !ctx) return;
   const w = canvas.clientWidth;
@@ -68,23 +61,11 @@ function draw(now: number) {
   drawNearRidge(ctx, w, h);
 }
 
-// Render loop: the scene redraws when the world changes, while a transition
-// is in flight, or while a maintenance light breathes. Otherwise it idles.
-let needsDraw = false;
-let wasAnimating = false;
-
-function invalidate() {
-  needsDraw = true;
-}
-
+// Render loop: the scene is alive — lit lights shimmer — so it redraws every
+// frame. There is no idle.
 function frame(now: number) {
   prune(now);
-  const animating = animations.size > 0;
-  if (needsDraw || animating || hasMaintenance() || wasAnimating) {
-    needsDraw = false;
-    wasAnimating = animating;
-    draw(now);
-  }
+  draw(now);
   requestAnimationFrame(frame);
 }
 
@@ -93,7 +74,6 @@ function fit() {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(canvas.clientWidth * dpr);
   canvas.height = Math.round(canvas.clientHeight * dpr);
-  invalidate();
 }
 
 const stream = new EventSource('/stream');
@@ -105,7 +85,6 @@ stream.addEventListener('transition', (event) => {
   if (applied) registerAnimation(applied);
 });
 
-world.subscribe(invalidate);
 window.addEventListener('resize', fit);
 fit();
 requestAnimationFrame(frame);

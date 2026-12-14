@@ -152,6 +152,15 @@ A light is lit, dark, dim, or pulsing — and that *is* the status. Never overla
 communicates it. This is Smell 3 on a canvas: a light may only animate when a real
 state changed.
 
+### Shimmer is texture, not a signal
+
+Lit lights carry a faint, slow shimmer — distant lights wavering in valley air,
+the way stars twinkle. It belongs to how the light is drawn, the same category as
+the halo: the light's own appearance, not an environmental element and not a
+badge. It carries no state and changes no meaning. "Only animate when a real state
+changed" governs state-driven motion; the shimmer is rendering — the one motion in
+the scene that asks nothing of the estate.
+
 ### A dark light stays findable
 
 A light that goes out leaves a faint, cool ember marking its place — visible at a
