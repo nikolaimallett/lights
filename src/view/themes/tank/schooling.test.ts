@@ -5,8 +5,9 @@ import {
   schoolHome,
   schoolKey,
   schoolStation,
-  DRIFT_SPAN,
+  BOB,
   SCHOOL_RADIUS,
+  TRAVEL,
 } from './schooling';
 import type { Entity, Probe } from '../../../shared/model';
 import type { Placed } from '..';
@@ -92,11 +93,11 @@ describe('schoolDrift', () => {
     expect(schoolDrift(lone, 'k', 1234)).toEqual({ x: 0, y: 0 });
   });
 
-  it('stays inside the extent of the members', () => {
+  it('travels between columns but stays at its depth', () => {
     for (const now of [0, 5000, 20000, 90000]) {
       const d = schoolDrift(school, 'k', now);
-      expect(Math.abs(d.x)).toBeLessThanOrEqual(DRIFT_SPAN * school.halfX + 1e-9);
-      expect(Math.abs(d.y)).toBeLessThanOrEqual(DRIFT_SPAN * school.halfY + 1e-9);
+      expect(Math.abs(d.x)).toBeLessThanOrEqual(TRAVEL + 1e-9);
+      expect(Math.abs(d.y)).toBeLessThanOrEqual(BOB * school.halfY + 1e-9);
     }
   });
 
@@ -142,6 +143,16 @@ describe('schoolHome', () => {
     const school = { x: 0.5, y: 0.5, halfX: 0.1, halfY: 0.1, size: 6 };
     const home = schoolHome(fish('a', 'r', 'ping'), school, 200, 500, 1000, 1000, 12345);
     expect(home.x).toBeGreaterThan(200);
+  });
+
+  it('keeps the school inside the tank', () => {
+    // A school rooted near the glass still travels, but its center stays in.
+    const school = { x: 0.05, y: 0.5, halfX: 0.1, halfY: 0.1, size: 6 };
+    for (const now of [0, 15000, 40000, 80000]) {
+      const home = schoolHome(fish('a', 'r', 'ping'), school, 50, 500, 1000, 1000, now);
+      expect(home.x).toBeGreaterThanOrEqual(0);
+      expect(home.x).toBeLessThanOrEqual(1000);
+    }
   });
 
   it('is deterministic', () => {

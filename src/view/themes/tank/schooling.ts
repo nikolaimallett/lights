@@ -1,13 +1,14 @@
 // Schooling: related fish — same district and species — swim together as a
 // loose school rather than each holding its own territory (themes.md). A
-// school's home is the centroid of its members' placed points, drifting slowly
-// within the district, so both channels still read: placement says which
-// district, the species' depth says which band, and the school gathers the
-// species within the district. The dead settle apart — they leave the school
-// for the gravel.
+// school's home is the centroid of its members' placed points; the school
+// travels the tank between columns on a slow seeded path while staying at its
+// species' depth. The estate still reads: placement says which district the
+// school is rooted in, the species' depth says which band it swims in, and the
+// school gathers and roams. The dead settle apart — they leave the school for
+// the gravel.
 //
 // This is flocking in the lightest form that fits the seam: cohesion to a
-// drifting school center plus a seeded per-fish station (the school's personal
+// traveling school center plus a seeded per-fish station (the school's personal
 // space). A full boids — alignment among neighbors — would ask the render loop
 // for pairwise forces it doesn't hand a theme, and the tank reads as a school
 // without it. Everything here is seeded, so a school is stable across resyncs
@@ -24,12 +25,19 @@ export const SCHOOL_RADIUS = 34;
 // it wholly to the school. The wish is "rather than each holding its own
 // territory," so this leans high and leaves a hint of the individual.
 export const COHESION = 0.85;
-// The school's center drifts slowly within its members' extent, so the school
-// stays in its district.
-export const DRIFT_SPAN = 0.35;
-const DRIFT_RATE = 0.12;
+// The school travels the tank between columns on a slow seeded path — how far
+// it ranges from its home district, as a fraction of the tank width.
+export const TRAVEL = 0.26;
+const TRAVEL_RATE = 0.1;
+// The school stays at its species' depth: a gentle vertical bob, bounded by the
+// members' extent.
+export const BOB = 0.35;
+// The school's center is kept this far from the glass.
+const TANK_MARGIN = 0.09;
 
-const SALTS = { drift: 131, station: 133, stationAngle: 134 };
+const SALTS = { travel: 135, travelSlow: 136, bob: 137, station: 133, stationAngle: 134 };
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** A school's identity: the district (source) × the species (probe). */
 export function schoolKey(entity: Entity): string {
@@ -84,21 +92,24 @@ export function computeSchools(placed: Placed[]): Map<string, School> {
   return schools;
 }
 
-/** The school's center at a moment: the centroid plus a slow seeded drift
- *  bounded within the members' extent, so the school stays in its district. */
+/** The school's center at a moment, relative to its home district. The school
+ *  travels the tank between columns on a slow two-rate seeded path, while a
+ *  gentle bob keeps it at its species' depth. A school of one holds still. */
 export function schoolDrift(
   school: School,
   key: string,
   now: number,
 ): { x: number; y: number } {
-  if (school.halfX <= 0 && school.halfY <= 0) return { x: 0, y: 0 };
+  if (school.size < 2) return { x: 0, y: 0 };
   const t = now / 1000;
-  const phaseX = unitHash(key, SALTS.drift) * Math.PI * 2;
-  const phaseY = unitHash(key, SALTS.drift + 1) * Math.PI * 2;
-  return {
-    x: Math.sin(t * DRIFT_RATE + phaseX) * DRIFT_SPAN * school.halfX,
-    y: Math.sin(t * DRIFT_RATE * 0.7 + phaseY) * DRIFT_SPAN * school.halfY,
-  };
+  const fast = unitHash(key, SALTS.travel) * Math.PI * 2;
+  const slow = unitHash(key, SALTS.travelSlow) * Math.PI * 2;
+  const depth = unitHash(key, SALTS.bob) * Math.PI * 2;
+  // Two incommensurate rates, so the path wanders rather than ticking.
+  const travel =
+    (Math.sin(t * TRAVEL_RATE + fast) + 0.5 * Math.sin(t * TRAVEL_RATE * 0.53 + slow)) / 1.5;
+  const bob = Math.sin(t * TRAVEL_RATE * 0.7 + depth) * BOB * school.halfY;
+  return { x: travel * TRAVEL, y: bob };
 }
 
 /** A fish's seeded station within its school, px. Stable per id, varied across
@@ -110,8 +121,8 @@ export function schoolStation(entity: Entity): { dx: number; dy: number } {
 }
 
 /** Where a swimming fish homes: between its placed point and its school's
- *  drifting center plus station. A lone fish's school is itself, so a school
- *  of one doesn't move it. */
+ *  traveling center plus station. The center is kept inside the tank; a school
+ *  of one is the fish itself and holds its placed point. */
 export function schoolHome(
   entity: Entity,
   school: School | undefined,
@@ -121,11 +132,13 @@ export function schoolHome(
   h: number,
   now: number,
 ): { x: number; y: number } {
-  if (!school) return { x, y };
+  if (!school || school.size < 2) return { x, y };
   const drift = schoolDrift(school, schoolKey(entity), now);
-  const station = school.size >= 2 ? schoolStation(entity) : { dx: 0, dy: 0 };
-  const tx = (school.x + drift.x) * w + station.dx;
-  const ty = (school.y + drift.y) * h + station.dy;
+  const station = schoolStation(entity);
+  const cx = clamp(school.x + drift.x, TANK_MARGIN, 1 - TANK_MARGIN);
+  const cy = school.y + drift.y;
+  const tx = cx * w + station.dx;
+  const ty = cy * h + station.dy;
   return {
     x: x + (tx - x) * COHESION,
     y: y + (ty - y) * COHESION,

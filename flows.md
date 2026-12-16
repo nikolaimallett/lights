@@ -72,6 +72,9 @@ Post-v1 tuning of how the landscape reads. None of these block v1.
 - [ ] Roads and traffic from real data — ideally a network-tap source whose
       observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
 - [ ] Weather / season / time-of-day shifts (motivated).
+- [ ] The world model grows `tags` (from Uptime Kuma monitor tags), so the
+      aquarium's schools can follow tagged groups — "related" would mean a
+      shared tag, not only a shared species.
 
 ### v3 — Sharing it
 
