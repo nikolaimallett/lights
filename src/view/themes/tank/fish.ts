@@ -7,6 +7,7 @@
 import type { Entity, Status } from '../../../shared/model';
 import { unitHash } from '../../hash';
 import { SPEED, SPECIES, SUBSTRATE, WATER_COLUMN, type Species } from './theme';
+import { schoolHome, schoolOf } from './schooling';
 import type { Transition } from '..';
 
 // Bake sprites at 2x so bodies stay crisp on retina.
@@ -215,12 +216,15 @@ function postureFrame(
   y: number,
   h: number,
   now: number,
+  home: { x: number; y: number },
 ): Frame {
   switch (posture) {
     case 'swim':
+      // Related fish swim together: a swim posture rides its school, while the
+      // other postures keep their own address.
       return {
-        x: x + s.dx,
-        y: y + s.dy,
+        x: home.x + s.dx,
+        y: home.y + s.dy,
         roll: 0,
         scale: ind.scale,
         alpha: 1,
@@ -422,11 +426,14 @@ export function drawFish(
   // hold still.
   const anchor = anchorFor(steady, x, y, h);
   const s = swimmerFor(entity, ind, anchor, steadySpeed(entity, ind, steady), now);
+  // The school this fish belongs to, read from the registry placement refreshed
+  // this frame. Only a swim posture rides it; the dead leave it for the gravel.
+  const home = schoolHome(entity, schoolOf(entity), x, y, w, h, now);
 
-  let frame = postureFrame(entity, ind, steady, s, x, y, h, now);
+  let frame = postureFrame(entity, ind, steady, s, x, y, h, now, home);
   if (anim) {
     // One-shot motion: the scene blends its own postures, once (UI.md).
-    const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now);
+    const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now, home);
     frame = blendFrames(from, frame, easeOutCubic(anim.t));
   }
 

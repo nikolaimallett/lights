@@ -27,14 +27,6 @@ swim speed is the trend channel, posture is the status channel.
 
 ### Roadmap
 
-- **Schooling.** Related fish swim together in a loose school instead of each
-  holding its own territory. "Related" today means same species (probe); if
-  the world model grows tags (v2, from Uptime Kuma monitor tags), it could
-  mean tagged groups. Open: how schooling squares with placement-by-district
-  — proposal: a school centroid per district × species that drifts slowly
-  inside the district, so both channels still read; dead fish still leave
-  the school and settle on the gravel.
-
 - **Bubbles.** The one element that maps to no data; cut when the aquarium
   landed. Candidate for shimmer-class texture if the water reads dead — same
   category as caustics and swaying kelp: part of how the scene is drawn,
