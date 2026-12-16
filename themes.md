@@ -31,7 +31,3 @@ swim speed is the trend channel, posture is the status channel.
   landed. Candidate for shimmer-class texture if the water reads dead — same
   category as caustics and swaying kelp: part of how the scene is drawn,
   carrying no state.
-
-- **Shelter.** A maintenance fish rests in or beside kelp and rocks rather
-  than hovering mid-water: intentional downtime reads as sheltering. The
-  breath pulse stays; only the posture's address changes.

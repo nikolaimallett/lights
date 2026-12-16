@@ -8,6 +8,7 @@ import type { Entity, Status } from '../../../shared/model';
 import { unitHash } from '../../hash';
 import { SPEED, SPECIES, SUBSTRATE, WATER_COLUMN, type Species } from './theme';
 import { schoolHome, schoolOf } from './schooling';
+import { shelterFor } from './shelter';
 import type { Transition } from '..';
 
 // Bake sprites at 2x so bodies stay crisp on retina.
@@ -217,6 +218,7 @@ function postureFrame(
   h: number,
   now: number,
   home: { x: number; y: number },
+  shelter: { x: number; y: number },
 ): Frame {
   switch (posture) {
     case 'swim':
@@ -246,9 +248,11 @@ function postureFrame(
       };
     }
     case 'rest':
+      // Intentional downtime reads as sheltering: the fish rests in or beside
+      // the flora, and the breath pulse stays.
       return {
-        x: x + s.dx,
-        y: y + s.dy,
+        x: shelter.x + s.dx,
+        y: shelter.y + s.dy,
         roll: 0,
         scale: ind.scale,
         alpha: 0.72 + 0.28 * Math.sin((now * Math.PI * 2) / BREATH_MS),
@@ -429,11 +433,13 @@ export function drawFish(
   // The school this fish belongs to, read from the registry placement refreshed
   // this frame. Only a swim posture rides it; the dead leave it for the gravel.
   const home = schoolHome(entity, schoolOf(entity), x, y, w, h, now);
+  // The flora a maintenance fish shelters in; only the rest posture takes it.
+  const shelter = shelterFor(entity, x, y, w, h);
 
-  let frame = postureFrame(entity, ind, steady, s, x, y, h, now, home);
+  let frame = postureFrame(entity, ind, steady, s, x, y, h, now, home, shelter);
   if (anim) {
     // One-shot motion: the scene blends its own postures, once (UI.md).
-    const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now, home);
+    const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now, home, shelter);
     frame = blendFrames(from, frame, easeOutCubic(anim.t));
   }
 

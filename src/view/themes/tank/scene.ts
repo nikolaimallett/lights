@@ -6,6 +6,9 @@
 
 import { unitHash } from '../../hash';
 import { CAUSTICS, FLORA, SUBSTRATE, WATER } from './theme';
+// The flora's spots are shared with the shelter, so a resting fish settles
+// where the kelp and rocks actually are (shelter.ts).
+import { kelpSpots, rockSpots } from './shelter';
 
 function drawWater(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const water = ctx.createLinearGradient(0, 0, 0, h);
@@ -61,12 +64,9 @@ function drawSubstrate(ctx: CanvasRenderingContext2D, w: number, h: number) {
 function drawRocks(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const top = SUBSTRATE.top * h;
   ctx.fillStyle = FLORA.rock;
-  for (let i = 0; i < FLORA.rocks; i++) {
-    const x = (0.08 + 0.84 * unitHash(`rock:${i}`, 71)) * w;
-    const rx = (0.02 + 0.035 * unitHash(`rock:${i}`, 72)) * w;
-    const ry = rx * (0.35 + 0.2 * unitHash(`rock:${i}`, 73));
+  for (const r of rockSpots(w)) {
     ctx.beginPath();
-    ctx.ellipse(x, top + ry * 0.35, rx, ry, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(r.x, top + r.ry * 0.35, r.rx, r.ry, 0, Math.PI, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -76,15 +76,13 @@ function drawKelp(ctx: CanvasRenderingContext2D, w: number, h: number, now: numb
   const t = now / 1000;
   const top = SUBSTRATE.top * h;
   ctx.lineCap = 'round';
-  for (let i = 0; i < FLORA.kelp; i++) {
-    const x = (0.06 + 0.88 * unitHash(`kelp:${i}`, 75)) * w;
-    const height = (0.07 + 0.13 * unitHash(`kelp:${i}`, 76)) * h;
-    const sway = Math.sin(t * 0.35 + unitHash(`kelp:${i}`, 77) * Math.PI * 2) * 2.2;
+  for (const k of kelpSpots(w, h)) {
+    const sway = Math.sin(t * 0.35 + k.sway) * 2.2;
     ctx.strokeStyle = FLORA.kelpColor;
-    ctx.lineWidth = 1.6 + 1.6 * unitHash(`kelp:${i}`, 78);
+    ctx.lineWidth = k.lineWidth;
     ctx.beginPath();
-    ctx.moveTo(x, top + 2);
-    ctx.quadraticCurveTo(x + sway * 0.4, top - height * 0.55, x + sway, top - height);
+    ctx.moveTo(k.x, top + 2);
+    ctx.quadraticCurveTo(k.x + sway * 0.4, top - k.height * 0.55, k.x + sway, top - k.height);
     ctx.stroke();
   }
 }
