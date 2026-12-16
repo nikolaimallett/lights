@@ -40,11 +40,6 @@ swim speed is the trend channel, posture is the status channel.
   category as caustics and swaying kelp: part of how the scene is drawn,
   carrying no state.
 
-- **Depth preferences.** Species shape their vertical distribution within the
-  district — guppies mid-water, angelfish higher in the column — so a district
-  reads by species as well as by placement. Open: does vertical segregation
-  keep placement-by-source legible, or muddy it?
-
 - **Shelter.** A maintenance fish rests in or beside kelp and rocks rather
   than hovering mid-water: intentional downtime reads as sheltering. The
   breath pulse stays; only the posture's address changes.

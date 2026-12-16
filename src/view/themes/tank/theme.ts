@@ -5,6 +5,13 @@
 
 import type { Probe } from '../../../shared/model';
 
+/** A species' preferred depth band in the water column: center and half-width,
+ *  fractions of the column — 0 at the surface end, 1 at the gravel end. */
+export interface Depth {
+  center: number;
+  spread: number;
+}
+
 export interface Species {
   /** The monitor type this species answers to. */
   probe: Probe;
@@ -17,6 +24,8 @@ export interface Species {
   flow: number;
   /** Typical swim speed, px/s — the "usual" that trend bends. */
   pace: number;
+  /** Where the species sits in the water column. */
+  depth: Depth;
   /** Coloration anchors an individual draws from, picked by id. */
   tones: readonly (readonly [number, number, number])[];
   /** How the tone breaks up across the body. */
@@ -25,7 +34,8 @@ export interface Species {
 
 // One species per monitor type: a basic ping is a guppy, an http check a
 // betta, a tcp check a cichlid, a dns check an angelfish. Silhouettes stay
-// distinct at a glance; coloration within a species is the fish's own.
+// distinct at a glance; coloration within a species is the fish's own. Depth
+// gradients the column — angelfish ride high, cichlids low (themes.md).
 export const SPECIES: Record<Probe, Species> = {
   ping: {
     probe: 'ping',
@@ -34,6 +44,7 @@ export const SPECIES: Record<Probe, Species> = {
     height: 0.38,
     flow: 0.45,
     pace: 44,
+    depth: { center: 0.58, spread: 0.14 }, // mid-water
     tones: [
       [110, 208, 190], // sea green
       [128, 196, 236], // pale blue
@@ -49,6 +60,7 @@ export const SPECIES: Record<Probe, Species> = {
     height: 0.52,
     flow: 1,
     pace: 20,
+    depth: { center: 0.4, spread: 0.13 },
     tones: [
       [226, 122, 108], // coral
       [212, 96, 122], // rose
@@ -64,6 +76,7 @@ export const SPECIES: Record<Probe, Species> = {
     height: 0.56,
     flow: 0.6,
     pace: 27,
+    depth: { center: 0.72, spread: 0.13 },
     tones: [
       [196, 176, 108], // gold olive
       [128, 186, 176], // teal
@@ -79,6 +92,7 @@ export const SPECIES: Record<Probe, Species> = {
     height: 0.86,
     flow: 0.55,
     pace: 15,
+    depth: { center: 0.26, spread: 0.13 }, // higher in the column
     tones: [
       [208, 214, 220], // silver
       [176, 196, 208], // pale blue-grey
