@@ -15,6 +15,10 @@
 The default scene: a night valley seen from a ridge. Brightness and pulse
 carry status, hue carries trend, placement carries the district.
 
+> **Planned.** The firefly meadow will replace the valley as the default
+> scene; the valley remains as a secondary legacy theme that receives less
+> attention.
+
 ### Roadmap
 
 No open ideas yet.
@@ -31,3 +35,36 @@ swim speed is the trend channel, posture is the status channel.
   landed. Candidate for shimmer-class texture if the water reads dead — same
   category as caustics and swaying kelp: part of how the scene is drawn,
   carrying no state.
+
+## On the horizon
+
+Scenes not yet built, listed ease-first. Each is a wish, not a schedule, and
+graduates into a milestone in [`flows.md`](flows.md) when it matures.
+
+### The stars
+
+A night sky; stars carry the estate. Constellations read the district,
+brightness carries status, hue carries trend.
+
+### The firefly meadow
+
+A meadow at dusk; fireflies carry the estate. Blink carries status, drift is
+the rendering, hue carries trend. The planned replacement for the valley as
+the default scene.
+
+### The lanterns
+
+Lanterns rise over a dark landscape, carrying the estate. Brightness carries
+status, the slow rise is the rendering, hue carries trend.
+
+### The windmills and radio towers
+
+A farm horizon; windmills and radio towers carry the estate. The beacon's
+blink carries status and a stopped windmill reads dead; blade-turn is the
+rendering, hue carries trend.
+
+### The skyline
+
+A night city skyline; windows carry the estate. Boroughs read the district,
+brightness carries status, hue carries trend. The natural home for v2's roads
+and traffic.
