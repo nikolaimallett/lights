@@ -27,12 +27,19 @@ function snapshotFrame() {
 
 function broadcast(event: Event) {
   const frame = `event: transition\ndata: ${JSON.stringify(event)}\n\n`;
-  for (const client of clients) client.write(frame);
+  for (const client of clients) {
+    // A client that vanished between disconnect and cleanup must not be
+    // written to: the write can raise an error nobody listens for, and the
+    // process goes down with it.
+    if (!client.destroyed) client.write(frame);
+  }
 }
 
 function broadcastSnapshot() {
   const frame = snapshotFrame();
-  for (const client of clients) client.write(frame);
+  for (const client of clients) {
+    if (!client.destroyed) client.write(frame);
+  }
 }
 
 const ASSETS: Record<string, { file: string; type: string }> = {
@@ -56,13 +63,24 @@ const server = createServer(async (req, res) => {
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
     });
+    if (req.method !== 'GET') {
+      // HEAD gets the headers and nothing else — no client, no heartbeat.
+      res.end();
+      return;
+    }
     res.write(snapshotFrame());
     clients.add(res);
-    const beat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
-    req.on('close', () => {
+    const beat = setInterval(() => {
+      if (!res.destroyed) res.write(': ping\n\n');
+    }, HEARTBEAT_MS);
+    const drop = () => {
       clearInterval(beat);
       clients.delete(res);
-    });
+    };
+    req.on('close', drop);
+    // A write into a half-dead socket raises an error on the response;
+    // without a listener the process dies with it. Clean up instead.
+    res.on('error', drop);
     return;
   }
 
