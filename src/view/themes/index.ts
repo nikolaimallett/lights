@@ -53,5 +53,9 @@ const REGISTRY: Record<string, Theme> = {
 /** ?theme= picks the scene; an unknown value falls back quietly. */
 export function resolveTheme(params: URLSearchParams): Theme {
   const id = params.get('theme');
-  return (id !== null ? REGISTRY[id] : undefined) ?? REGISTRY.valley;
+  // A plain-object registry answers to inherited keys too: without the guard,
+  // ?theme=__proto__ resolves to Object.prototype — truthy, but not a theme —
+  // and the render loop dies on its first frame. Only own keys count.
+  if (id !== null && Object.hasOwn(REGISTRY, id)) return REGISTRY[id];
+  return REGISTRY.valley;
 }
