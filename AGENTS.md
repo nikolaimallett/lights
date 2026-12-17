@@ -5,7 +5,7 @@
 lights is a monitoring platform whose primary output is a view, not a dashboard:
 it renders the status lights of your infrastructure as a night landscape — a
 valley of flickering lights, or an aquarium. Node/TypeScript end to end: a
-`node:http` server ingests monitoring state (synthetic in v1; Uptime Kuma,
+`node:http` server ingests monitoring state (synthetic in 0.1.0; Uptime Kuma,
 Prometheus, and Beszel adapters later), normalizes it into a shared world model,
 and streams it over SSE to a Canvas 2D client. A theme is a full landscape
 registered client-side and resolved from `?theme=`; the server never knows which
@@ -19,7 +19,7 @@ These cause security failures if violated:
 - Credentials are never stored inline in config and never committed. They are
   supplied out-of-band — environment variables (e.g. `LIGHTS_KUMA_TOKEN`) or a
   gitignored `secrets.yml` — and config holds only a reference by name.
-- The server holds source credentials and v1 is LAN-only with no auth. It must
+- The server holds source credentials and 0.1.0 is LAN-only with no auth. It must
   not be exposed beyond the LAN.
 
 ## Commands
@@ -92,7 +92,7 @@ and leave the rest alone.
 
 - `design.md` — architecture decisions: stack, world model, ingestion,
   credentials, storage, streaming API.
-- `flows.md` — milestones (v1 → v3) and how the UI works; check items off as
+- `flows.md` — milestones (0.1.0 → 0.4.0) and how the UI works; check items off as
   they land.
 - `themes.md` — what each scene is and its roadmap; read before changing a
   theme.

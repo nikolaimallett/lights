@@ -11,7 +11,7 @@ export interface World {
   applySnapshot(snapshot: Snapshot): void;
   /** Apply one transition, returning it when applied. Unknown entities are
    *  ignored (a reconnect's snapshot resyncs; there is no replay buffer in
-   *  v1). */
+   *  0.1.0). */
   applyEvent(event: Event): Event | null;
   /** Subscribe to world changes; returns the unsubscribe function. */
   subscribe(listener: WorldListener): () => void;
