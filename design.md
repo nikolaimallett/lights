@@ -15,7 +15,7 @@ the UI behaves, see [`flows.md`](flows.md). For visual principles, see
 | Concern | Choice | Why |
 | :--- | :--- | :--- |
 | Language | Node / TypeScript | One language front and back; the world model is shared between server and view. |
-| Rendering | Canvas 2D | Plenty for many animated lights with glow. WebGL is overkill for the v1 scene; SVG/DOM chokes on animated lights. |
+| Rendering | Canvas 2D | Plenty for many animated lights with glow. WebGL is overkill for the 0.1.0 scene; SVG/DOM chokes on animated lights. |
 | Transport | SSE | The view is a one-way stream of state. SSE is simpler than WebSocket and reconnects on its own. WebSocket shows up on the ingestion side (Uptime Kuma's Socket.IO), not the view. |
 | Server | `node:http`, no framework | It serves a static page and one SSE endpoint. A framework is surplus machinery for that. |
 | Build | npm + `tsx` + `esbuild` | `tsx` runs the server's TypeScript directly; `esbuild` bundles the view. No bundler ceremony for a single canvas file. |
@@ -25,7 +25,7 @@ the UI behaves, see [`flows.md`](flows.md). For visual principles, see
 
 A small server does three things:
 
-1. **Ingests** state from configured sources — or, in v1, generates synthetic state.
+1. **Ingests** state from configured sources — or, in 0.1.0, generates synthetic state.
 2. **Normalizes** everything into a shared world model.
 3. **Serves** the view and streams state changes to it.
 
@@ -47,7 +47,7 @@ Three concepts, in order of abstraction: **Source → Entity → Event.**
 
 ### Source
 
-A configured connection to a monitoring tool (or, in v1, the synthetic generator).
+A configured connection to a monitoring tool (or, in 0.1.0, the synthetic generator).
 
 | Field | Notes |
 | :--- | :--- |
@@ -89,7 +89,7 @@ One adapter per source. Each adapter connects, discovers entities, maps them to
 the world model, diffs against the previous state, and emits events on
 transitions.
 
-In v1 the only source is the synthetic generator, but it produces **multiple
+In 0.1.0 the only source is the synthetic generator, but it produces **multiple
 synthetic sources** — one per district — so placement-by-source is exercised
 exactly as it will be with real adapters. The generator also lets each
 entity's latency drift around a slow baseline and exposes that drift as a
@@ -124,11 +124,11 @@ Authenticate (email/password or API token), then read the `systems` and
 > Beszel's API structure can change between minor releases; pin the version and
 > re-check on upgrade.
 
-### Network tap — v2+
+### Network tap — 0.3.0+
 
 Roads and traffic are real data, and the ideal source is a network tap:
 observed traffic types — broadcast, TCP, UDP — map to kinds of traffic on the
-roads. Deferred past v1; v1 is lights and terrain only.
+roads. Deferred past 0.1.0; 0.1.0 is lights and terrain only.
 
 ## Credentials
 
@@ -145,19 +145,19 @@ across machines.
 
 ## Auth
 
-v1 is **LAN-only with no auth**. The view is read-only and shows nothing but status,
+0.1.0 is **LAN-only with no auth**. The view is read-only and shows nothing but status,
 so there's nothing sensitive to protect on a trusted network.
 
 - The server still holds source credentials (see [Credentials](#credentials)), so it
   should not be exposed beyond the LAN.
 - There's one obvious place to slot a token middleware later, if that changes.
-- **v3+:** an SSO flow for people who self-host lights and expose it beyond their
+- **0.4.0+:** an SSO flow for people who self-host lights and expose it beyond their
   LAN.
 
 ## Configuration
 
 File-first. Sources — and later theme/placement preferences — live in a config
-file (YAML or TOML) that is the source of truth. A settings UI comes later (v2);
+file (YAML or TOML) that is the source of truth. A settings UI comes later (0.3.0);
 the file stays authoritative until then.
 
 Placement is *not* configured per-entity by the user: it is generated
@@ -165,14 +165,14 @@ procedurally and tied to the scene/theme.
 
 ## Storage
 
-v1 keeps only current state plus the event stream in memory. Nothing is persisted.
+0.1.0 keeps only current state plus the event stream in memory. Nothing is persisted.
 
-v2 adds a short ring buffer — roughly the last 24–48h of state and metrics per
-entity — to support subtle trends. In-memory or SQLite; decide in v2.
+0.3.0 adds a short ring buffer — roughly the last 24–48h of state and metrics per
+entity — to support subtle trends. In-memory or SQLite; decide in 0.3.0.
 
 ## Streaming API
 
-The server streams state to the view. In v1 the stream carries:
+The server streams state to the view. In 0.1.0 the stream carries:
 
 - The current set of entities (with status + metrics).
 - Events as they fire.
@@ -180,7 +180,7 @@ The server streams state to the view. In v1 the stream carries:
 Transport is SSE. The shape:
 
 - `snapshot` — sent on every connect: the full current entity set. A reconnect
-  resyncs this way; there is no replay buffer and no `Last-Event-ID` in v1. It
+  resyncs this way; there is no replay buffer and no `Last-Event-ID` in 0.1.0. It
   is re-sent about every 30s too, so the trend behind the hue channel stays
   current on a wall display that never reconnects.
 - `transition` — one per state change.
@@ -190,8 +190,8 @@ Exact payload fields are an implementation detail.
 
 ## Open decisions
 
-- **Beszel version** to pin against — to be confirmed. (v2.)
+- **Beszel version** to pin against — to be confirmed. (0.3.0.)
 
 The rest of the original open list is settled and folded in above: transport is SSE,
-Prometheus is queried directly, auth is LAN-only for v1 (SSO in v3+), and the light
+Prometheus is queried directly, auth is LAN-only for 0.1.0 (SSO in 0.4.0+), and the light
 encoding is recorded in [`UI.md`](UI.md) §6 and [`flows.md`](flows.md).

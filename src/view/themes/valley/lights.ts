@@ -19,7 +19,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
 // Tight falloff: the glow hugs the core so neighbouring lights stay distinct
-// instead of smearing together (v1.1: bleed).
+// instead of smearing together (0.1.1: bleed).
 function haloStops(g: CanvasGradient, rgb: readonly [number, number, number], alpha: number) {
   g.addColorStop(0, rgba(rgb, alpha));
   g.addColorStop(0.45, rgba(rgb, alpha * 0.32));

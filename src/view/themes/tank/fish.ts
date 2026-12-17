@@ -7,6 +7,8 @@
 import type { Entity, Status } from '../../../shared/model';
 import { unitHash } from '../../hash';
 import { SPEED, SPECIES, SUBSTRATE, WATER_COLUMN, type Species } from './theme';
+import { schoolHome, schoolOf } from './schooling';
+import { shelterFor } from './shelter';
 import type { Transition } from '..';
 
 // Bake sprites at 2x so bodies stay crisp on retina.
@@ -158,7 +160,7 @@ function steadySpeed(entity: Entity, ind: Individual, posture: Posture): number 
   }
 }
 
-function swimmerFor(entity: Entity, ind: Individual, anchor: { x: number; y: number }, speed: number, now: number): Swimmer {
+function swimmerFor(entity: Entity, ind: Individual, speed: number, now: number): Swimmer {
   let s = swimmers.get(entity.id);
   if (!s) {
     const dir = unitHash(entity.id, SALTS.facing) < 0.5 ? -1 : 1;
@@ -215,12 +217,16 @@ function postureFrame(
   y: number,
   h: number,
   now: number,
+  home: { x: number; y: number },
+  shelter: { x: number; y: number },
 ): Frame {
   switch (posture) {
     case 'swim':
+      // Related fish swim together: a swim posture rides its school, while the
+      // other postures keep their own address.
       return {
-        x: x + s.dx,
-        y: y + s.dy,
+        x: home.x + s.dx,
+        y: home.y + s.dy,
         roll: 0,
         scale: ind.scale,
         alpha: 1,
@@ -242,9 +248,11 @@ function postureFrame(
       };
     }
     case 'rest':
+      // Intentional downtime reads as sheltering: the fish rests in or beside
+      // the flora, and the breath pulse stays.
       return {
-        x: x + s.dx,
-        y: y + s.dy,
+        x: shelter.x + s.dx,
+        y: shelter.y + s.dy,
         roll: 0,
         scale: ind.scale,
         alpha: 0.72 + 0.28 * Math.sin((now * Math.PI * 2) / BREATH_MS),
@@ -420,13 +428,17 @@ export function drawFish(
 
   // One integration step per frame, at the steady posture's pace; the dead
   // hold still.
-  const anchor = anchorFor(steady, x, y, h);
-  const s = swimmerFor(entity, ind, anchor, steadySpeed(entity, ind, steady), now);
+  const s = swimmerFor(entity, ind, steadySpeed(entity, ind, steady), now);
+  // The school this fish belongs to, read from the registry placement refreshed
+  // this frame. Only a swim posture rides it; the dead leave it for the gravel.
+  const home = schoolHome(entity, schoolOf(entity), x, y, w, h, now);
+  // The flora a maintenance fish shelters in; only the rest posture takes it.
+  const shelter = shelterFor(entity, x, y, w, h);
 
-  let frame = postureFrame(entity, ind, steady, s, x, y, h, now);
+  let frame = postureFrame(entity, ind, steady, s, x, y, h, now, home, shelter);
   if (anim) {
     // One-shot motion: the scene blends its own postures, once (UI.md).
-    const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now);
+    const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now, home, shelter);
     frame = blendFrames(from, frame, easeOutCubic(anim.t));
   }
 

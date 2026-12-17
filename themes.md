@@ -15,6 +15,10 @@
 The default scene: a night valley seen from a ridge. Brightness and pulse
 carry status, hue carries trend, placement carries the district.
 
+> **Planned.** The firefly meadow will replace the valley as the default
+> scene; the valley remains as a secondary legacy theme that receives less
+> attention.
+
 ### Roadmap
 
 No open ideas yet.
@@ -27,24 +31,40 @@ swim speed is the trend channel, posture is the status channel.
 
 ### Roadmap
 
-- **Schooling.** Related fish swim together in a loose school instead of each
-  holding its own territory. "Related" today means same species (probe); if
-  the world model grows tags (v2, from Uptime Kuma monitor tags), it could
-  mean tagged groups. Open: how schooling squares with placement-by-district
-  — proposal: a school centroid per district × species that drifts slowly
-  inside the district, so both channels still read; dead fish still leave
-  the school and settle on the gravel.
-
 - **Bubbles.** The one element that maps to no data; cut when the aquarium
   landed. Candidate for shimmer-class texture if the water reads dead — same
   category as caustics and swaying kelp: part of how the scene is drawn,
   carrying no state.
 
-- **Depth preferences.** Species shape their vertical distribution within the
-  district — guppies mid-water, angelfish higher in the column — so a district
-  reads by species as well as by placement. Open: does vertical segregation
-  keep placement-by-source legible, or muddy it?
+## On the horizon
 
-- **Shelter.** A maintenance fish rests in or beside kelp and rocks rather
-  than hovering mid-water: intentional downtime reads as sheltering. The
-  breath pulse stays; only the posture's address changes.
+Scenes not yet built, listed ease-first. Each is a wish, not a schedule, and
+graduates into a milestone in [`flows.md`](flows.md) when it matures.
+
+### The stars
+
+A night sky; stars carry the estate. Constellations read the district,
+brightness carries status, hue carries trend.
+
+### The firefly meadow
+
+A meadow at dusk; fireflies carry the estate. Blink carries status, drift is
+the rendering, hue carries trend. The planned replacement for the valley as
+the default scene.
+
+### The lanterns
+
+Lanterns rise over a dark landscape, carrying the estate. Brightness carries
+status, the slow rise is the rendering, hue carries trend.
+
+### The windmills and radio towers
+
+A farm horizon; windmills and radio towers carry the estate. The beacon's
+blink carries status and a stopped windmill reads dead; blade-turn is the
+rendering, hue carries trend.
+
+### The skyline
+
+A night city skyline; windows carry the estate. Boroughs read the district,
+brightness carries status, hue carries trend. The natural home for 0.3.0's roads
+and traffic.

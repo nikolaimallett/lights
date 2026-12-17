@@ -9,7 +9,10 @@ For design choices (architecture, data model, ingestion, credentials), see
 
 ## Milestones
 
-### v1 — The view, against synthetic data
+> Milestone numbers match the release branches (`0.x.y`). Each scene is a
+> minor bump — the valley is 0.1.x, the aquarium 0.2.0.
+
+### 0.1.0 — The view, against synthetic data
 
 The goal is to get the landscape right before wiring real data. Definition of
 done:
@@ -31,11 +34,11 @@ Settled while planning:
 - Placement is computed client-side, deterministically from the entity id; the
   server stays theme-agnostic.
 - Kiosk mode toggles with `k` or `?kiosk=1`; `Esc` exits.
-- Roads and traffic are out of v1 — lights and terrain only.
+- Roads and traffic are out of 0.1.0 — lights and terrain only.
 
-### v1.1 — Look-and-feel polish
+### 0.1.1 — Look-and-feel polish
 
-Post-v1 tuning of how the landscape reads. None of these block v1.
+Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 
 - [x] **Monochrome.** Every lit light was the same warm color. Each now picks a
       color temperature deterministically from its id — deep sodium amber through
@@ -50,7 +53,7 @@ Post-v1 tuning of how the landscape reads. None of these block v1.
       atmosphere (part of the scene's lighting), not state-driven motion: see
       "Motion is event-driven" below and the shimmer rule in UI.md.
 
-### v1.2 — A second scene: the aquarium
+### 0.2.0 — A second scene: the aquarium
 
 - [x] A theme registry: scenes register behind one interface; the valley is
       theme one, the aquarium theme two; `?theme=` picks one and an unknown
@@ -62,7 +65,7 @@ Post-v1 tuning of how the landscape reads. None of these block v1.
       swim speed is bent by trend, a dead service is belly-up on the gravel.
 - [x] Wall-display mode in the aquarium: `?theme=tank&kiosk=1`.
 
-### v2 — Real sources
+### 0.3.0 — Real sources
 
 - [ ] Uptime Kuma adapter (Socket.IO).
 - [ ] Prometheus adapter.
@@ -72,8 +75,11 @@ Post-v1 tuning of how the landscape reads. None of these block v1.
 - [ ] Roads and traffic from real data — ideally a network-tap source whose
       observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
 - [ ] Weather / season / time-of-day shifts (motivated).
+- [ ] The world model grows `tags` (from Uptime Kuma monitor tags), so the
+      aquarium's schools can follow tagged groups — "related" would mean a
+      shared tag, not only a shared species.
 
-### v3 — Sharing it
+### 0.4.0 — Sharing it
 
 lights stays LAN-only with no auth until this lands:
 
@@ -85,7 +91,7 @@ lights stays LAN-only with no auth until this lands:
 
 The landscape is the entire UI. There are no cards, sidebars, or chrome.
 
-- **Composed framing.** The whole estate is visible at once. No pan or zoom in v1.
+- **Composed framing.** The whole estate is visible at once. No pan or zoom in 0.1.0.
 - **Procedural placement.** Lights are placed by a rule tied to the scene/theme —
   not by hand, and not on a grid.
 - **Theme = scene.** A theme is a full landscape (terrain, palette, lighting), not
@@ -105,7 +111,7 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
 - **Roads and traffic are real data.** They move only when the underlying metric
   moves.
 - **Motion is event-driven.** Only state transitions animate. The one exception
-  is the atmospheric shimmer (v1.1): a faint twinkle on lit lights, part of how
+  is the atmospheric shimmer (0.1.1): a faint twinkle on lit lights, part of how
   the light is drawn — texture, not a signal. It carries no state. In a scene
   whose medium is motion — the aquarium — the creature's own movement is its
   rendering, and what matters is that its rate is driven by real data; water
@@ -113,18 +119,18 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
 
 ### Flows
 
-1. **First run.** The server starts, generates the estate (synthetic in v1), places
+1. **First run.** The server starts, generates the estate (synthetic in 0.1.0), places
    lights procedurally, and renders the scene.
 2. **Daily.** You open the view. The landscape reflects the estate; anomalies are
    visible at a glance.
 3. **Incident.** A state transition fires. The landscape responds with motivated
    motion — a light goes out, traffic stops.
-4. **Maintenance (v2).** You edit the source config and reload. The file remains
+4. **Maintenance (0.3.0).** You edit the source config and reload. The file remains
    the source of truth.
 
 ### Interaction
 
-v1 is **view only** — it shows the estate and nothing else. Hover and click detail
+0.1.0 is **view only** — it shows the estate and nothing else. Hover and click detail
 are deferred; if they return, they must stay quiet and retreat when not in use.
 
 ### Wall-display (kiosk) mode

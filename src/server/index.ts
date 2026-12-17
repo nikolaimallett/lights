@@ -5,7 +5,31 @@ import { join } from 'node:path';
 import type { Event } from '../shared/model';
 import { createSyntheticEstate } from './synthetic';
 
-const PORT = Number(process.env.PORT ?? 3000);
+// Read an environment variable as a number. Unset or empty falls back; a
+// value that is not the kind of number asked for stops the server plainly
+// rather than limping on with NaN.
+function envNumber(
+  name: string,
+  fallback: number,
+  valid: (n: number) => boolean,
+  what: string,
+): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const n = Number(raw);
+  if (!valid(n)) {
+    console.error(`lights: ${name} must be ${what}, got "${raw}"`);
+    process.exit(1);
+  }
+  return n;
+}
+
+const PORT = envNumber(
+  'PORT',
+  3000,
+  (n) => Number.isInteger(n) && n >= 1 && n <= 65_535,
+  'a whole number between 1 and 65535',
+);
 const PUBLIC_DIR = join(import.meta.dirname, '..', '..', 'public');
 const TICK_MS = 2_000;
 const HEARTBEAT_MS = 25_000;
@@ -13,10 +37,18 @@ const HEARTBEAT_MS = 25_000;
 // display that never reconnects.
 const SNAPSHOT_MS = 30_000;
 
-const seed = process.env.LIGHTS_SEED
-  ? Number(process.env.LIGHTS_SEED)
-  : Math.floor(Math.random() * 0x7fff_ffff);
-const size = Number(process.env.LIGHTS_SIZE ?? 200);
+const seed = envNumber(
+  'LIGHTS_SEED',
+  Math.floor(Math.random() * 0x7fff_ffff),
+  (n) => Number.isFinite(n),
+  'a number',
+);
+const size = envNumber(
+  'LIGHTS_SIZE',
+  200,
+  (n) => Number.isInteger(n) && n >= 1,
+  'a whole number of lights (1 or more)',
+);
 const estate = createSyntheticEstate({ seed, size });
 
 const clients = new Set<ServerResponse>();
@@ -27,12 +59,19 @@ function snapshotFrame() {
 
 function broadcast(event: Event) {
   const frame = `event: transition\ndata: ${JSON.stringify(event)}\n\n`;
-  for (const client of clients) client.write(frame);
+  for (const client of clients) {
+    // A client that vanished between disconnect and cleanup must not be
+    // written to: the write can raise an error nobody listens for, and the
+    // process goes down with it.
+    if (!client.destroyed) client.write(frame);
+  }
 }
 
 function broadcastSnapshot() {
   const frame = snapshotFrame();
-  for (const client of clients) client.write(frame);
+  for (const client of clients) {
+    if (!client.destroyed) client.write(frame);
+  }
 }
 
 const ASSETS: Record<string, { file: string; type: string }> = {
@@ -56,13 +95,24 @@ const server = createServer(async (req, res) => {
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
     });
+    if (req.method !== 'GET') {
+      // HEAD gets the headers and nothing else — no client, no heartbeat.
+      res.end();
+      return;
+    }
     res.write(snapshotFrame());
     clients.add(res);
-    const beat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
-    req.on('close', () => {
+    const beat = setInterval(() => {
+      if (!res.destroyed) res.write(': ping\n\n');
+    }, HEARTBEAT_MS);
+    const drop = () => {
       clearInterval(beat);
       clients.delete(res);
-    });
+    };
+    req.on('close', drop);
+    // A write into a half-dead socket raises an error on the response;
+    // without a listener the process dies with it. Clean up instead.
+    res.on('error', drop);
     return;
   }
 
