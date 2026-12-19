@@ -80,6 +80,18 @@ describe('createWorld', () => {
     ]);
   });
 
+  it('nudges once when a source is first seen', () => {
+    const source = swappable();
+    const seen: string[] = [];
+    source.set([entity('a', 'ridgeway', 'up')]);
+    const world = createWorld([source.adapter], {
+      onFirstSighting: (src) => seen.push(src),
+    });
+    world.tick(0);
+    world.tick(1000);
+    expect(seen).toEqual(['ridgeway']);
+  });
+
   it('refreshes every adapter on every tick', () => {
     const one = swappable();
     const two = swappable();

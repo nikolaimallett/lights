@@ -32,6 +32,10 @@ export interface Entity {
   /** How the entity is checked. Scenes that read it fall back quietly
    *  without one; `kind` stays off the canvas. */
   probe?: Probe;
+  /** Tags carried from the source — Uptime Kuma monitor tags, as plain
+   *  strings. A shared tag means "related" to a scene that groups by it
+   *  (flows.md 0.3.0); optional, and off the canvas when absent. */
+  tags?: string[];
   status: Status;
   metrics?: Record<string, number>;
 }

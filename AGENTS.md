@@ -55,7 +55,9 @@ These cause security failures if violated:
 
 - TypeScript strict, ESM (`"type": "module"`); `tsc --noEmit` is the check.
 - Zero runtime dependencies is deliberate: `node:http` on the server, Canvas 2D
-  in the view. Don't add frameworks or bundler ceremony.
+  in the view. Don't add frameworks or bundler ceremony. The one exception is a
+  protocol client where a source doesn't speak HTTP — the Uptime Kuma adapter
+  uses `socket.io-client` to speak Kuma's Socket.IO (design.md §Ingestion).
 - Comments cite design rationale by pointing at the docs (e.g.
   `design.md §Credentials`, `UI.md`) — keep that habit.
 - Architectural invariants worth preserving: the server stays theme-agnostic,

@@ -18,6 +18,14 @@ export interface Adapter {
   current(): Entity[];
 }
 
+export interface WorldOptions {
+  /** Called when a source's entities are seen for the first time. First
+   *  sighting is adopted silently (an estate arriving is not a thousand
+   *  transitions), so this nudge lets the server resync an already-connected
+   *  wall right away instead of leaving it blank until the next snapshot. */
+  onFirstSighting?: (source: string) => void;
+}
+
 export interface World {
   snapshot(at?: number): Snapshot;
   /** Refresh every adapter, merge their sets into the world, and diff against
@@ -28,7 +36,7 @@ export interface World {
   tick(now?: number): Event[];
 }
 
-export function createWorld(adapters: readonly Adapter[]): World {
+export function createWorld(adapters: readonly Adapter[], options: WorldOptions = {}): World {
   let entities = new Map<string, Entity>();
   const seen = new Set<string>();
 
@@ -71,7 +79,10 @@ export function createWorld(adapters: readonly Adapter[]): World {
               const entity = next.get(event.entityId);
               return entity === undefined || !first.has(entity.source);
             });
-      for (const source of first) seen.add(source);
+      for (const source of first) {
+        seen.add(source);
+        options.onFirstSighting?.(source);
+      }
       entities = next;
       return fired;
     },

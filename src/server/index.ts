@@ -4,8 +4,9 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Event, Source } from '../shared/model';
-import { loadSources } from './config';
+import { loadSources, resolveCredential } from './config';
 import { createWorld, type Adapter, type World } from './ingest';
+import { kumaAdapter } from './kuma';
 import { createSyntheticEstate, syntheticAdapter } from './synthetic';
 
 // Read an environment variable as a number. Unset or empty falls back; a
@@ -60,9 +61,26 @@ const requested = process.env.LIGHTS_CONFIG?.trim() ?? '';
 const CONFIG_PATH =
   requested === '' ? join(import.meta.dirname, '..', '..', 'lights.toml') : requested;
 
+// The world is built before the client set and the broadcast helpers exist,
+// and those helpers read the world — so the first-sighting nudge goes through
+// this holder, which buildWorld wires and the bottom of the file fills in.
+let resync: () => void = () => {};
+
 /** Real-source adapters land one type at a time (flows.md 0.3.0); until a
  *  type has one, say plainly rather than pretend the source is lit. */
 function buildAdapter(source: Source): Adapter {
+  if (source.type === 'uptime-kuma') {
+    if (!source.url) {
+      throw new Error(`source "${source.id}" is uptime-kuma but has no url`);
+    }
+    if (!source.credentials) {
+      throw new Error(
+        `source "${source.id}" is uptime-kuma but has no credentials — ` +
+          `add credentials = "..." and export the token it names`,
+      );
+    }
+    return kumaAdapter(source, resolveCredential(source.credentials));
+  }
   throw new Error(`no adapter for source type "${source.type}" yet`);
 }
 
@@ -73,13 +91,13 @@ function buildWorld(): { world: World; scene: string } {
   if (!existsSync(CONFIG_PATH)) {
     const estate = createSyntheticEstate({ seed, size });
     return {
-      world: createWorld([syntheticAdapter(estate)]),
+      world: createWorld([syntheticAdapter(estate)], { onFirstSighting: () => resync() }),
       scene: `seed ${seed}, ${size} lights`,
     };
   }
   const sources = loadSources(CONFIG_PATH);
   return {
-    world: createWorld(sources.map(buildAdapter)),
+    world: createWorld(sources.map(buildAdapter), { onFirstSighting: () => resync() }),
     scene: `${sources.length} sources from ${CONFIG_PATH}`,
   };
 }
@@ -96,9 +114,6 @@ function mustBuildWorld(): { world: World; scene: string } {
 }
 
 const { world, scene } = mustBuildWorld();
-// Take the estate's first reading before the first client can ask, so a
-// snapshot on connect carries what the world already holds.
-world.tick();
 
 const clients = new Set<ServerResponse>();
 
@@ -122,6 +137,12 @@ function broadcastSnapshot() {
     if (!client.destroyed) client.write(frame);
   }
 }
+
+resync = broadcastSnapshot;
+// Take the estate's first reading before the first client can ask, so a
+// snapshot on connect carries what the world already holds. The first-sighting
+// nudge is already wired, so a source that arrives later resyncs the wall.
+world.tick();
 
 const ASSETS: Record<string, { file: string; type: string }> = {
   '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
