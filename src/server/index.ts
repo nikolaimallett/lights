@@ -7,6 +7,7 @@ import type { Event, Source } from '../shared/model';
 import { loadSources, resolveCredential } from './config';
 import { createWorld, type Adapter, type World } from './ingest';
 import { kumaAdapter } from './kuma';
+import { prometheusAdapter } from './prometheus';
 import { createSyntheticEstate, syntheticAdapter } from './synthetic';
 
 // Read an environment variable as a number. Unset or empty falls back; a
@@ -80,6 +81,12 @@ function buildAdapter(source: Source): Adapter {
       );
     }
     return kumaAdapter(source, resolveCredential(source.credentials));
+  }
+  if (source.type === 'prometheus') {
+    if (!source.url) {
+      throw new Error(`source "${source.id}" is prometheus but has no url`);
+    }
+    return prometheusAdapter(source);
   }
   throw new Error(`no adapter for source type "${source.type}" yet`);
 }

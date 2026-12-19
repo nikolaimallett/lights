@@ -68,7 +68,7 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 ### 0.3.0 — Real sources
 
 - [x] Uptime Kuma adapter (Socket.IO).
-- [ ] Prometheus adapter.
+- [x] Prometheus adapter.
 - [ ] Beszel adapter.
 - [x] File-first source config (and a settings UI later).
 - [ ] Short ring-buffer history for subtle trends.
