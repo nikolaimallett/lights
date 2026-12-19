@@ -74,7 +74,7 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 - [x] Short ring-buffer history for subtle trends.
 - [ ] Roads and traffic from real data — ideally a network-tap source whose
       observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
-- [ ] Weather / season / time-of-day shifts (motivated).
+- [x] Weather / season / time-of-day shifts (motivated).
 - [x] The world model grows `tags` (from Uptime Kuma monitor tags), so the
       aquarium's schools can follow tagged groups — "related" would mean a
       shared tag, not only a shared species.
@@ -116,6 +116,17 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
   whose medium is motion — the aquarium — the creature's own movement is its
   rendering, and what matters is that its rate is driven by real data; water
   texture (caustics, swaying kelp) is the tank's shimmer.
+
+### The environment
+
+The sky follows the clock, the season follows the calendar, and the weather
+follows the season — three motivated shifts, each driven by real data or a
+deliberate, named rule (UI.md: every environmental element is motivated). The
+valley is the open scene, so it carries them: its sky interpolates through the
+day by the wall clock, tinted by the season, and winter brings snow. The
+aquarium is underwater and indoors, so none of these reach it and it draws the
+same tank at every hour. The environment is the view's reading of the wall
+clock; the server stays theme-agnostic and knows nothing of it.
 
 ### Flows
 
