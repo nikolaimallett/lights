@@ -11,6 +11,8 @@ export interface Source {
   credentials?: string;
   /** Poll interval in ms; real-time sources ignore it. */
   interval?: number;
+  /** PromQL expressions to run; prometheus sources only (design.md §Ingestion). */
+  queries?: string[];
 }
 
 export type Status = 'up' | 'down' | 'pending' | 'maintenance' | 'unknown';

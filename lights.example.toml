@@ -1,0 +1,25 @@
+# lights source config — the file is the source of truth (design.md §Configuration).
+# Copy this file to lights.toml (gitignored) and point it at your estate.
+#
+# A source takes id, type, url, and optionally credentials, interval, queries.
+# Credentials are references, never inline: each name resolves to a
+# LIGHTS_<NAME>_TOKEN environment variable at startup.
+
+[[source]]
+id = "kuma"
+type = "uptime-kuma"
+url = "http://kuma.lan:3001"
+credentials = "kuma"
+
+[[source]]
+id = "prom"
+type = "prometheus"
+url = "http://prom.lan:9090"
+interval = 30000
+queries = ["up", "node_load1"]
+
+[[source]]
+id = "beszel"
+type = "beszel"
+url = "http://beszel.lan:8090"
+credentials = "beszel"

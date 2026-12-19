@@ -56,6 +56,7 @@ A configured connection to a monitoring tool (or, in 0.1.0, the synthetic genera
 | `url` | Base URL of the source. |
 | `credentials` | A *reference* to credentials, never inline. See [Credentials](#credentials). |
 | `interval` | Poll interval. Kuma is real-time over Socket.IO and ignores this. |
+| `queries` | PromQL expressions to run; prometheus sources only. |
 
 ### Entity
 
@@ -157,8 +158,16 @@ so there's nothing sensitive to protect on a trusted network.
 ## Configuration
 
 File-first. Sources — and later theme/placement preferences — live in a config
-file (YAML or TOML) that is the source of truth. A settings UI comes later (0.3.0);
-the file stays authoritative until then.
+file that is the source of truth: `lights.toml` at the repo root, gitignored
+because it encodes an estate's topology, with `lights.example.toml` committed
+as the documented shape. `LIGHTS_CONFIG` points the server elsewhere if needed.
+lights reads a deliberate TOML subset — `[[source]]` tables of strings, numbers
+and string arrays — and stops plainly when the file or the environment is
+misconfigured. A settings UI comes later; the file stays authoritative until
+then.
+
+A source's `credentials` reference resolves at startup to a
+`LIGHTS_<NAME>_TOKEN` environment variable; a missing one stops the server.
 
 Placement is *not* configured per-entity by the user: it is generated
 procedurally and tied to the scene/theme.
