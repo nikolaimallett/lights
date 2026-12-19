@@ -1,4 +1,5 @@
 import type { Entity, Event, Kind, Probe, Source, Snapshot, Status } from '../shared/model';
+import type { Adapter } from './ingest';
 import { diff } from './world';
 
 /** A small deterministic PRNG (mulberry32) so estates are reproducible by seed. */
@@ -208,6 +209,19 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
         return { ...entity, status: nextStatus(entity.status, rng), metrics };
       });
       return diff(prev, entities, now);
+    },
+  };
+}
+
+/** The synthetic estate as an adapter: refresh() advances the generator's
+ *  walk, and the world diffs what the estate used to diff for itself. */
+export function syntheticAdapter(estate: Estate): Adapter {
+  return {
+    refresh() {
+      estate.step();
+    },
+    current() {
+      return estate.snapshot().entities;
     },
   };
 }

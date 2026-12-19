@@ -90,6 +90,12 @@ One adapter per source. Each adapter connects, discovers entities, maps them to
 the world model, diffs against the previous state, and emits events on
 transitions.
 
+The server holds one world — the merged entity set every adapter contributes
+to. Each tick refreshes the adapters, merges their sets, and diffs; a source's
+first sighting is adopted silently, because an estate arriving is not a
+thousand transitions. Entities that leave an adapter's set leave the world
+without an event — the view resyncs from the next snapshot.
+
 In 0.1.0 the only source is the synthetic generator, but it produces **multiple
 synthetic sources** — one per district — so placement-by-source is exercised
 exactly as it will be with real adapters. The generator also lets each

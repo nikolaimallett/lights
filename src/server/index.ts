@@ -1,9 +1,12 @@
 import { createServer } from 'node:http';
 import type { ServerResponse } from 'node:http';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Event } from '../shared/model';
-import { createSyntheticEstate } from './synthetic';
+import type { Event, Source } from '../shared/model';
+import { loadSources } from './config';
+import { createWorld, type Adapter, type World } from './ingest';
+import { createSyntheticEstate, syntheticAdapter } from './synthetic';
 
 // Read an environment variable as a number. Unset or empty falls back; a
 // value that is not the kind of number asked for stops the server plainly
@@ -49,12 +52,58 @@ const size = envNumber(
   (n) => Number.isInteger(n) && n >= 1,
   'a whole number of lights (1 or more)',
 );
-const estate = createSyntheticEstate({ seed, size });
+
+// What lights the scene: the config file when one exists, the synthetic
+// estate otherwise. LIGHTS_CONFIG points the server elsewhere if needed
+// (design.md §Configuration).
+const requested = process.env.LIGHTS_CONFIG?.trim() ?? '';
+const CONFIG_PATH =
+  requested === '' ? join(import.meta.dirname, '..', '..', 'lights.toml') : requested;
+
+/** Real-source adapters land one type at a time (flows.md 0.3.0); until a
+ *  type has one, say plainly rather than pretend the source is lit. */
+function buildAdapter(source: Source): Adapter {
+  throw new Error(`no adapter for source type "${source.type}" yet`);
+}
+
+function buildWorld(): { world: World; scene: string } {
+  if (requested !== '' && !existsSync(CONFIG_PATH)) {
+    throw new Error(`LIGHTS_CONFIG points at ${CONFIG_PATH}, which is not there`);
+  }
+  if (!existsSync(CONFIG_PATH)) {
+    const estate = createSyntheticEstate({ seed, size });
+    return {
+      world: createWorld([syntheticAdapter(estate)]),
+      scene: `seed ${seed}, ${size} lights`,
+    };
+  }
+  const sources = loadSources(CONFIG_PATH);
+  return {
+    world: createWorld(sources.map(buildAdapter)),
+    scene: `${sources.length} sources from ${CONFIG_PATH}`,
+  };
+}
+
+// A misconfigured estate stops the server plainly rather than limping on —
+// the same habit as envNumber above.
+function mustBuildWorld(): { world: World; scene: string } {
+  try {
+    return buildWorld();
+  } catch (error) {
+    console.error(`lights: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  }
+}
+
+const { world, scene } = mustBuildWorld();
+// Take the estate's first reading before the first client can ask, so a
+// snapshot on connect carries what the world already holds.
+world.tick();
 
 const clients = new Set<ServerResponse>();
 
 function snapshotFrame() {
-  return `event: snapshot\ndata: ${JSON.stringify(estate.snapshot())}\n\n`;
+  return `event: snapshot\ndata: ${JSON.stringify(world.snapshot())}\n\n`;
 }
 
 function broadcast(event: Event) {
@@ -131,7 +180,7 @@ const server = createServer(async (req, res) => {
 });
 
 setInterval(() => {
-  for (const event of estate.step()) {
+  for (const event of world.tick()) {
     console.log(`${event.entityId} ${event.from} -> ${event.to}`);
     broadcast(event);
   }
@@ -140,5 +189,5 @@ setInterval(() => {
 setInterval(broadcastSnapshot, SNAPSHOT_MS);
 
 server.listen(PORT, () => {
-  console.log(`lights listening on http://localhost:${PORT} (seed ${seed}, ${size} lights)`);
+  console.log(`lights listening on http://localhost:${PORT} (${scene})`);
 });
