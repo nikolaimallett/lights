@@ -125,3 +125,48 @@ describe('createWorld', () => {
     expect(fired).toBeGreaterThan(0);
   });
 });
+
+/** Runs a light through the world for eight minutes, its metrics drifting by
+ *  `step` each minute, and reads the trend the world handed back. */
+function trendOfALight(
+  step: number,
+  metrics: (latency: number) => Record<string, number>,
+): number | undefined {
+  const source = swappable();
+  const world = createWorld([source.adapter]);
+  let latency = 100;
+  for (let minute = 0; minute < 8; minute++) {
+    latency += step;
+    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: metrics(latency) }]);
+    world.tick(minute * 60_000);
+  }
+  return world.snapshot(7 * 60_000).entities[0].metrics?.trend;
+}
+
+describe('the world reads trends from history', () => {
+  it('reads a climbing latency as degrading', () => {
+    expect(trendOfALight(10, (latency) => ({ latency }))).toBe(-0.33);
+  });
+
+  it('reads a falling latency as improving', () => {
+    expect(trendOfALight(-10, (latency) => ({ latency }))).toBe(0.5);
+  });
+
+  it('leaves a metric the channel does not read neutral', () => {
+    expect(trendOfALight(10, (latency) => ({ value: latency }))).toBeUndefined();
+  });
+
+  it('leaves an entity that carries its own trend alone', () => {
+    expect(trendOfALight(0, (latency) => ({ latency, trend: 0.5 }))).toBe(0.5);
+  });
+
+  it('reads no trend until the history has a past', () => {
+    const source = swappable();
+    const world = createWorld([source.adapter]);
+    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: { latency: 10 } }]);
+    world.tick(0);
+    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: { latency: 20 } }]);
+    world.tick(60_000);
+    expect(world.snapshot(60_000).entities[0].metrics?.trend).toBeUndefined();
+  });
+});

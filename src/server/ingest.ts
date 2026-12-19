@@ -4,7 +4,14 @@
 // sources there are.
 
 import type { Entity, Event, Snapshot } from '../shared/model';
+import { createHistory } from './history';
 import { diff } from './world';
+
+// The trend channel reads the first of these an entity carries. Both read
+// higher-is-worse — a latency or a load below its baseline is a light on the
+// upswing — and a metric lights cannot read a direction for (a PromQL value,
+// a busy-but-healthy CPU) leaves the light neutral rather than guessing.
+const TRENDY_KEYS = ['latency', 'load'] as const;
 
 /** A source's contribution to the world. A pull adapter polls on its own
  *  schedule inside refresh(); a push adapter ignores it — its socket keeps
@@ -39,6 +46,26 @@ export interface World {
 export function createWorld(adapters: readonly Adapter[], options: WorldOptions = {}): World {
   let entities = new Map<string, Entity>();
   const seen = new Set<string>();
+  const history = createHistory();
+
+  /** The trend a light's own history tells, when it tells one: the first
+   *  metric the trend channel reads that the entity carries. An entity that
+   *  already carries a trend — the synthetic estate narrates its own — is
+   *  left as it is, and a metric lights cannot read a direction for leaves
+   *  the light neutral rather than guessing. */
+  function withTrend(entity: Entity): Entity {
+    if (!entity.metrics || entity.metrics.trend !== undefined) return entity;
+    for (const key of TRENDY_KEYS) {
+      if (typeof entity.metrics[key] !== 'number') continue;
+      const trend = history.trend(entity.id, key);
+      // The first metric the channel reads is the light's; until its history
+      // tells a story the light reads neutral.
+      return trend === undefined
+        ? entity
+        : { ...entity, metrics: { ...entity.metrics, trend } };
+    }
+    return entity;
+  }
 
   return {
     snapshot(at = Date.now()) {
@@ -65,6 +92,10 @@ export function createWorld(adapters: readonly Adapter[], options: WorldOptions 
         for (const entity of adapter.current()) next.set(entity.id, entity);
       }
 
+      // The world samples what it holds and forgets what it no longer does.
+      for (const entity of next.values()) history.record(entity, now);
+      history.prune(new Set(next.keys()));
+
       const events = diff([...entities.values()], [...next.values()], now);
       // First sighting: a source that has never lit before arrives all at
       // once; its entities are adopted, not announced.
@@ -83,7 +114,11 @@ export function createWorld(adapters: readonly Adapter[], options: WorldOptions 
         seen.add(source);
         options.onFirstSighting?.(source);
       }
-      entities = next;
+      // The world hands out lights that carry their own history's trend; the
+      // adapters' sets are left as they gave them.
+      const trended = new Map<string, Entity>();
+      for (const [id, entity] of next) trended.set(id, withTrend(entity));
+      entities = trended;
       return fired;
     },
   };

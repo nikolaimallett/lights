@@ -184,8 +184,13 @@ procedurally and tied to the scene/theme.
 
 0.1.0 keeps only current state plus the event stream in memory. Nothing is persisted.
 
-0.3.0 adds a short ring buffer — roughly the last 24–48h of state and metrics per
-entity — to support subtle trends. In-memory or SQLite; decide in 0.3.0.
+0.3.0 adds a short ring buffer — the last 48h of state and metrics per entity,
+sampled once a minute — to support subtle trends. It is in memory, not SQLite:
+the buffer is short, the estate is small, and nothing outlives the process, so a
+database would be ceremony. A light's trend is read from its own history — the
+recent readings against the baseline they came from — for the metrics whose
+direction lights can read (a latency, a load); a metric it cannot (a PromQL
+value, a busy-but-healthy CPU) leaves the light neutral rather than guessing.
 
 ## Streaming API
 

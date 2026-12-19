@@ -71,7 +71,7 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 - [x] Prometheus adapter.
 - [x] Beszel adapter.
 - [x] File-first source config (and a settings UI later).
-- [ ] Short ring-buffer history for subtle trends.
+- [x] Short ring-buffer history for subtle trends.
 - [ ] Roads and traffic from real data — ideally a network-tap source whose
       observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
 - [ ] Weather / season / time-of-day shifts (motivated).

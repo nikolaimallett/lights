@@ -34,7 +34,8 @@ These cause security failures if violated:
 ## Project layout
 
 - `src/server/` — `node:http` server: SSE stream, ingestion (synthetic
-  generator and real-source adapters), transition diffing.
+  generator and real-source adapters), transition diffing, and the short
+  ring-buffer history the trends are read from.
 - `src/shared/` — the world model (Source → Entity → Event), shared by server
   and view.
 - `src/view/` — Canvas 2D client: world store, render loop, kiosk mode.
