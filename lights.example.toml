@@ -18,6 +18,9 @@ url = "http://prom.lan:9090"
 interval = 30000
 queries = ["up", "node_load1"]
 
+# The beszel token is a PocketBase user token — not the agent's universal
+# token: POST the account's email and password to the hub's
+# /api/collections/users/auth-with-password and export the token it answers.
 [[source]]
 id = "beszel"
 type = "beszel"

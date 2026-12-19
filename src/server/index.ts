@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import type { Event, Source } from '../shared/model';
 import { loadSources, resolveCredential } from './config';
 import { createWorld, type Adapter, type World } from './ingest';
+import { beszelAdapter } from './beszel';
 import { kumaAdapter } from './kuma';
 import { prometheusAdapter } from './prometheus';
 import { createSyntheticEstate, syntheticAdapter } from './synthetic';
@@ -67,8 +68,8 @@ const CONFIG_PATH =
 // this holder, which buildWorld wires and the bottom of the file fills in.
 let resync: () => void = () => {};
 
-/** Real-source adapters land one type at a time (flows.md 0.3.0); until a
- *  type has one, say plainly rather than pretend the source is lit. */
+/** Every real source type has an adapter (flows.md 0.3.0); an unknown one
+ *  says plainly rather than pretend the source is lit. */
 function buildAdapter(source: Source): Adapter {
   if (source.type === 'uptime-kuma') {
     if (!source.url) {
@@ -87,6 +88,18 @@ function buildAdapter(source: Source): Adapter {
       throw new Error(`source "${source.id}" is prometheus but has no url`);
     }
     return prometheusAdapter(source);
+  }
+  if (source.type === 'beszel') {
+    if (!source.url) {
+      throw new Error(`source "${source.id}" is beszel but has no url`);
+    }
+    if (!source.credentials) {
+      throw new Error(
+        `source "${source.id}" is beszel but has no credentials — ` +
+          `add credentials = "..." and export the token it names`,
+      );
+    }
+    return beszelAdapter(source, resolveCredential(source.credentials));
   }
   throw new Error(`no adapter for source type "${source.type}" yet`);
 }

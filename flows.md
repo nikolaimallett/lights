@@ -69,7 +69,7 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 
 - [x] Uptime Kuma adapter (Socket.IO).
 - [x] Prometheus adapter.
-- [ ] Beszel adapter.
+- [x] Beszel adapter.
 - [x] File-first source config (and a settings UI later).
 - [ ] Short ring-buffer history for subtle trends.
 - [ ] Roads and traffic from real data — ideally a network-tap source whose

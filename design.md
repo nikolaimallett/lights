@@ -125,11 +125,13 @@ for history). Each query result becomes an entity/state.
 
 ### Beszel — PocketBase REST
 
-Authenticate (email/password or API token), then read the `systems` and
-`system_stats` collections. Each system becomes an entity.
+Authenticate with a PocketBase user token — issued out-of-band from the
+account's email and password — then read the `systems` and `system_stats`
+collections. Each system becomes an entity. Note the agent's universal token
+is not one: it authenticates agents and reads empty everywhere else.
 
-> Beszel's API structure can change between minor releases; pin the version and
-> re-check on upgrade.
+> Beszel's API structure can change between minor releases; lights is pinned
+> to 0.21.x, the latest stable when 0.3.0 landed — re-check on upgrade.
 
 ### Network tap — 0.3.0+
 
@@ -205,8 +207,7 @@ Exact payload fields are an implementation detail.
 
 ## Open decisions
 
-- **Beszel version** to pin against — to be confirmed. (0.3.0.)
-
-The rest of the original open list is settled and folded in above: transport is SSE,
-Prometheus is queried directly, auth is LAN-only for 0.1.0 (SSO in 0.4.0+), and the light
-encoding is recorded in [`UI.md`](UI.md) §6 and [`flows.md`](flows.md).
+The original open list is settled and folded in above: transport is SSE,
+Prometheus is queried directly, Beszel is pinned to 0.21.x, auth is LAN-only
+for 0.1.0 (SSO in 0.4.0+), and the light encoding is recorded in
+[`UI.md`](UI.md) §6 and [`flows.md`](flows.md).
