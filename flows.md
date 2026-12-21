@@ -78,6 +78,10 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 - [x] The world model grows `tags` (from Uptime Kuma monitor tags), so the
       aquarium's schools can follow tagged groups — "related" would mean a
       shared tag, not only a shared species.
+- [ ] Hover and click detail: a quiet label names the light under the pointer,
+      and a click reads it out — source, kind, probe, tags, status, and the
+      metrics it carries — drawn on the canvas and retreating when not in use.
+      Kiosk mode stays interaction-free.
 
 ### 0.4.0 — Sharing it
 
@@ -140,8 +144,9 @@ of the wall clock; the server stays theme-agnostic and knows nothing of it.
 
 ### Interaction
 
-0.1.0 is **view only** — it shows the estate and nothing else. Hover and click detail
-are deferred; if they return, they must stay quiet and retreat when not in use.
+0.1.0 is **view only** — it shows the estate and nothing else. Hover and click
+detail returned in 0.3.0: they stay quiet, drawn on the canvas, and retreat
+when not in use. Kiosk mode stays interaction-free.
 
 ### Wall-display (kiosk) mode
 
