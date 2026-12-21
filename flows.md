@@ -82,6 +82,9 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
       and a click reads it out — source, kind, probe, tags, status, and the
       metrics it carries — drawn on the canvas and retreating when not in use.
       Kiosk mode stays interaction-free.
+- [x] The selected light is marked in the scene — a faint ring that follows
+      the tank's fish as they swim — so a pinned light stays findable while
+      its readout is open.
 
 ### 0.4.0 — Sharing it
 

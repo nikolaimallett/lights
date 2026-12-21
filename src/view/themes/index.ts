@@ -54,6 +54,10 @@ export interface Theme {
     w: number,
     h: number,
   ): Entity | null;
+  /** Marks the selected light in the scene's own medium — the valley rings
+   *  its halo, the tank rings the fish as it swims. Optional: a scene that
+   *  does not mark simply isn't marked. */
+  drawSelection?(ctx: CanvasRenderingContext2D, x: number, y: number, entity: Entity): void;
 }
 
 const REGISTRY: Record<string, Theme> = {

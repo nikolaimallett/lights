@@ -6,7 +6,7 @@
 
 import type { Entity, Status } from '../../../shared/model';
 import { unitHash } from '../../hash';
-import { SPEED, SPECIES, SUBSTRATE, WATER_COLUMN, type Species } from './theme';
+import { SELECTION, SPEED, SPECIES, SUBSTRATE, WATER_COLUMN, type Species } from './theme';
 import { schoolHome, schoolOf } from './schooling';
 import { shelterFor } from './shelter';
 import type { Transition } from '..';
@@ -133,6 +133,26 @@ const drawn = new Map<string, { x: number; y: number }>();
 /** Where a fish was last drawn, px — undefined before its first frame. */
 export function drawnAt(id: string): { x: number; y: number } | undefined {
   return drawn.get(id);
+}
+
+// The selected fish is marked where it swims, not where it lives: a faint
+// ring that follows the swim. The body is untouched, so coloration and
+// posture keep reading.
+export function drawSelectionRing(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  entity: Entity,
+) {
+  const at = drawn.get(entity.id) ?? { x, y };
+  const ind = individualFor(entity);
+  ctx.save();
+  ctx.strokeStyle = rgba(SELECTION.rgb, SELECTION.alpha);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, ind.species.length * ind.scale * 0.8 + 4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 // One rendered moment of a fish: where it is, how it's held, how fast it

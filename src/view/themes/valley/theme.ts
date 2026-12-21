@@ -28,6 +28,10 @@ export const LOOKS: Record<Status, Look> = {
   unknown: { rgb: [185, 180, 165], coreAlpha: 0.35, haloAlpha: 0.05, dot: 1.1, glow: 3.5 },
 };
 
+// The selected light is marked, not changed: a faint ring outside the halo,
+// in the readout's own ink (detail.ts) — status and trend keep reading.
+export const SELECTION = { rgb: [238, 233, 222] as [number, number, number], alpha: 0.4 };
+
 // Warm color-temperature anchors for the lit statuses. Real towns don't run on
 // one sodium bulb — lights vary from deep amber to pale warm white. Each light
 // picks one deterministically (by its id), so the estate has texture instead of

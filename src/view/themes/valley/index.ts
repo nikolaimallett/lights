@@ -5,7 +5,7 @@
 import type { Entity } from '../../../shared/model';
 import { environmentAt } from '../../environment';
 import { drawFarRidge, drawNearRidge, drawSky } from './scene';
-import { drawAnimated, drawStatic, transitionLook, warmthFor } from './lights';
+import { drawAnimated, drawSelectionRing, drawStatic, transitionLook, warmthFor } from './lights';
 import { place } from './placement';
 import type { Theme } from '..';
 
@@ -42,5 +42,8 @@ export const valleyTheme: Theme = {
       }
     }
     return best;
+  },
+  drawSelection(ctx, x, y, entity) {
+    drawSelectionRing(ctx, x, y, entity);
   },
 };

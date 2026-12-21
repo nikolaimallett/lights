@@ -2,7 +2,7 @@
 
 import type { Entity } from '../../../shared/model';
 import { drawBackdrop, drawForeground } from './scene';
-import { drawnAt, drawFish } from './fish';
+import { drawSelectionRing, drawnAt, drawFish } from './fish';
 import { placeFish } from './placement';
 import { updateSchools } from './schooling';
 import type { Placed, Theme } from '..';
@@ -41,5 +41,8 @@ export const tankTheme: Theme = {
       }
     }
     return best;
+  },
+  drawSelection(ctx, x, y, entity) {
+    drawSelectionRing(ctx, x, y, entity);
   },
 };

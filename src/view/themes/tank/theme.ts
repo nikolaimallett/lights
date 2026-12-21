@@ -148,3 +148,7 @@ export const CAUSTICS = {
   rgb: [150, 214, 222] as const,
   alpha: 0.05,
 };
+
+// The selected fish is marked, not changed: a faint ring in the readout's ink
+// (detail.ts) that follows the swim — coloration and posture keep reading.
+export const SELECTION = { rgb: [238, 233, 222] as [number, number, number], alpha: 0.45 };

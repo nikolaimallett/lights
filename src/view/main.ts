@@ -57,7 +57,12 @@ function drawDetail(ctx: CanvasRenderingContext2D, placed: Placed[], w: number, 
       // The light left the world; the readout retreats with it.
       pinned = null;
     } else {
-      drawPanel(ctx, entity, pinned.x, pinned.y, w, h);
+      // The scene marks the light it selected — the ring first, then the
+      // readout on top of everything.
+      const pin = pinned;
+      const at = placed.find((p) => p.entity.id === pin.id);
+      if (at) theme.drawSelection?.(ctx, at.x * w, at.y * h, entity);
+      drawPanel(ctx, entity, pin.x, pin.y, w, h);
     }
   }
   if (pointer && hovered && hovered.id !== pinned?.id) {
