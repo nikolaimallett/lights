@@ -1,4 +1,5 @@
 import type { Entity, Event, Kind, Probe, Source, Snapshot, Status } from '../shared/model';
+import type { Adapter } from './ingest';
 import { diff } from './world';
 
 /** A small deterministic PRNG (mulberry32) so estates are reproducible by seed. */
@@ -83,12 +84,15 @@ const BOOT: readonly (readonly [Status, number])[] = [
 ];
 
 // Per-tick transition probabilities, tuned for a calm scene: a handful of
-// transitions a minute across the whole estate, not a flickering wall.
+// transitions a minute across the whole estate, not a flickering wall. The
+// synthetic estate never degrades — a running-but-failing light is Beszel's
+// unhealthy container — so its rates are empty and the walk is untouched.
 const RATES: Record<Status, Partial<Record<Status, number>>> = {
   up: { down: 0.0004, maintenance: 0.0002 },
   pending: { up: 0.06, down: 0.01 },
   down: { up: 0.02 },
   maintenance: { up: 0.008 },
+  degraded: {},
   unknown: { up: 0.01 },
 };
 
@@ -171,7 +175,7 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
       const name = `${word}-${String(generation).padStart(2, '0')}`;
       const id = `${district.id}:${name}`;
       const status = bootStatus(rng);
-      const latency = Math.round((4 + rng() * 56) * 10) / 10;
+      const latencyMs = Math.round((4 + rng() * 56) * 10) / 10;
       entities.push({
         id,
         source: district.id,
@@ -179,9 +183,9 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
         kind: district.kind,
         probe: pickProbe(district.probeMix, rng),
         status,
-        metrics: { latency, trend: 0 },
+        metrics: { latencyMs, trend: 0 },
       });
-      baselines.set(id, latency);
+      baselines.set(id, latencyMs);
     }
   });
 
@@ -197,17 +201,30 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
       const prev = entities;
       entities = prev.map((entity) => {
         const metrics = { ...entity.metrics };
-        metrics.latency = nextLatency(metrics.latency ?? 10, rng);
+        metrics.latencyMs = nextLatency(metrics.latencyMs ?? 10, rng);
         // The hue channel's signal: latency drifting above or below the slow
         // baseline. Improving reads warm, degrading reads cold.
-        const baseline = baselines.get(entity.id) ?? metrics.latency;
-        baselines.set(entity.id, baseline + (metrics.latency - baseline) * BASELINE_ALPHA);
+        const baseline = baselines.get(entity.id) ?? metrics.latencyMs;
+        baselines.set(entity.id, baseline + (metrics.latencyMs - baseline) * BASELINE_ALPHA);
         metrics.trend =
-          Math.round(clamp((baseline - metrics.latency) / Math.max(baseline, 1), -1, 1) * 100) /
+          Math.round(clamp((baseline - metrics.latencyMs) / Math.max(baseline, 1), -1, 1) * 100) /
           100;
         return { ...entity, status: nextStatus(entity.status, rng), metrics };
       });
       return diff(prev, entities, now);
+    },
+  };
+}
+
+/** The synthetic estate as an adapter: refresh() advances the generator's
+ *  walk, and the world diffs what the estate used to diff for itself. */
+export function syntheticAdapter(estate: Estate): Adapter {
+  return {
+    refresh() {
+      estate.step();
+    },
+    current() {
+      return estate.snapshot().entities;
     },
   };
 }

@@ -46,6 +46,12 @@ function setKiosk(on: boolean) {
   }
 }
 
+/** Whether the wall is looking — the view lets the detail retreat when it
+ *  is (flows.md: kiosk mode has no chrome and no interaction). */
+export function isKiosk(): boolean {
+  return kiosk;
+}
+
 export function initKiosk() {
   // A keypress or click is a gesture, so it can grant the fullscreen that a
   // ?kiosk=1 load could not.

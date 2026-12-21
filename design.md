@@ -56,6 +56,7 @@ A configured connection to a monitoring tool (or, in 0.1.0, the synthetic genera
 | `url` | Base URL of the source. |
 | `credentials` | A *reference* to credentials, never inline. See [Credentials](#credentials). |
 | `interval` | Poll interval. Kuma is real-time over Socket.IO and ignores this. |
+| `queries` | PromQL expressions to run; prometheus sources only. |
 
 ### Entity
 
@@ -68,8 +69,9 @@ The smallest thing that gets a light.
 | `name` | Human-readable label. |
 | `kind` | `host` / `service` / `endpoint` / `query`. Metadata, not a visual channel — hosts and services get the same light. |
 | `probe` | How the entity is monitored — `ping` / `http` / `tcp` / `dns`. Optional; the aquarium reads it as fish species, the valley ignores it. |
-| `status` | `up` / `down` / `pending` / `maintenance` / `unknown`. |
-| `metrics` | Optional key/value (latency, cpu, …). |
+| `tags` | Tags carried from the source, as plain strings. A shared tag means "related" to a scene that groups by it (flows.md 0.3.0); optional, and off the canvas when absent. |
+| `status` | `up` / `down` / `pending` / `maintenance` / `degraded` / `unknown`. A `degraded` light is lit but unwell — running, yet the source reports it failing. |
+| `metrics` | Optional key/value. Keys carry their unit — `latencyMs`, `cpuPct`, `memoryMb`; a value lights cannot read a unit for (a PromQL value) stays bare. |
 | `placement` | Scene-specific position. Computed client-side, deterministically from the entity id, and tied to the theme — the server stays theme-agnostic. Not stored by the user. |
 
 ### Event
@@ -88,6 +90,12 @@ A state transition. The only thing allowed to animate.
 One adapter per source. Each adapter connects, discovers entities, maps them to
 the world model, diffs against the previous state, and emits events on
 transitions.
+
+The server holds one world — the merged entity set every adapter contributes
+to. Each tick refreshes the adapters, merges their sets, and diffs; a source's
+first sighting is adopted silently, because an estate arriving is not a
+thousand transitions. Entities that leave an adapter's set leave the world
+without an event — the view resyncs from the next snapshot.
 
 In 0.1.0 the only source is the synthetic generator, but it produces **multiple
 synthetic sources** — one per district — so placement-by-source is exercised
@@ -118,11 +126,17 @@ for history). Each query result becomes an entity/state.
 
 ### Beszel — PocketBase REST
 
-Authenticate (email/password or API token), then read the `systems` and
-`system_stats` collections. Each system becomes an entity.
+Authenticate with a PocketBase user token — issued out-of-band from the
+account's email and password — then read the `systems`, `system_stats`, and
+`containers` collections. Each system becomes an entity, and each container
+becomes one too: a service tagged with the stack it belongs to (a best-effort
+name prefix — Beszel exposes no stack) and the host it runs on. A container
+whose healthcheck fails reads as `degraded` — lit but unwell. Note the agent's
+universal token is not one: it authenticates agents and reads empty everywhere
+else.
 
-> Beszel's API structure can change between minor releases; pin the version and
-> re-check on upgrade.
+> Beszel's API structure can change between minor releases; lights is pinned
+> to 0.21.x, the latest stable when 0.3.0 landed — re-check on upgrade.
 
 ### Network tap — 0.3.0+
 
@@ -157,8 +171,16 @@ so there's nothing sensitive to protect on a trusted network.
 ## Configuration
 
 File-first. Sources — and later theme/placement preferences — live in a config
-file (YAML or TOML) that is the source of truth. A settings UI comes later (0.3.0);
-the file stays authoritative until then.
+file that is the source of truth: `lights.toml` at the repo root, gitignored
+because it encodes an estate's topology, with `lights.example.toml` committed
+as the documented shape. `LIGHTS_CONFIG` points the server elsewhere if needed.
+lights reads a deliberate TOML subset — `[[source]]` tables of strings, numbers
+and string arrays — and stops plainly when the file or the environment is
+misconfigured. A settings UI comes later; the file stays authoritative until
+then.
+
+A source's `credentials` reference resolves at startup to a
+`LIGHTS_<NAME>_TOKEN` environment variable; a missing one stops the server.
 
 Placement is *not* configured per-entity by the user: it is generated
 procedurally and tied to the scene/theme.
@@ -167,8 +189,13 @@ procedurally and tied to the scene/theme.
 
 0.1.0 keeps only current state plus the event stream in memory. Nothing is persisted.
 
-0.3.0 adds a short ring buffer — roughly the last 24–48h of state and metrics per
-entity — to support subtle trends. In-memory or SQLite; decide in 0.3.0.
+0.3.0 adds a short ring buffer — the last 48h of state and metrics per entity,
+sampled once a minute — to support subtle trends. It is in memory, not SQLite:
+the buffer is short, the estate is small, and nothing outlives the process, so a
+database would be ceremony. A light's trend is read from its own history — the
+recent readings against the baseline they came from — for the metrics whose
+direction lights can read (a latency, a load); a metric it cannot (a PromQL
+value, a busy-but-healthy CPU) leaves the light neutral rather than guessing.
 
 ## Streaming API
 
@@ -190,8 +217,7 @@ Exact payload fields are an implementation detail.
 
 ## Open decisions
 
-- **Beszel version** to pin against — to be confirmed. (0.3.0.)
-
-The rest of the original open list is settled and folded in above: transport is SSE,
-Prometheus is queried directly, auth is LAN-only for 0.1.0 (SSO in 0.4.0+), and the light
-encoding is recorded in [`UI.md`](UI.md) §6 and [`flows.md`](flows.md).
+The original open list is settled and folded in above: transport is SSE,
+Prometheus is queried directly, Beszel is pinned to 0.21.x, auth is LAN-only
+for 0.1.0 (SSO in 0.4.0+), and the light encoding is recorded in
+[`UI.md`](UI.md) §6 and [`flows.md`](flows.md).

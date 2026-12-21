@@ -9,14 +9,14 @@ describe('resolveTheme', () => {
     expect(resolveTheme(new URLSearchParams('theme=tank'))).toBe(tankTheme);
   });
 
-  it('falls back to the valley when no scene is named', () => {
-    expect(resolveTheme(new URLSearchParams())).toBe(valleyTheme);
-    expect(resolveTheme(new URLSearchParams('theme='))).toBe(valleyTheme);
+  it('falls back to the aquarium when no scene is named', () => {
+    expect(resolveTheme(new URLSearchParams())).toBe(tankTheme);
+    expect(resolveTheme(new URLSearchParams('theme='))).toBe(tankTheme);
   });
 
   it('falls back for inherited keys a plain object would answer to', () => {
     for (const key of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
-      expect(resolveTheme(new URLSearchParams(`theme=${key}`))).toBe(valleyTheme);
+      expect(resolveTheme(new URLSearchParams(`theme=${key}`))).toBe(tankTheme);
     }
   });
 });

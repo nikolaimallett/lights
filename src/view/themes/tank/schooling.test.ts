@@ -12,8 +12,8 @@ import {
 import type { Entity, Probe } from '../../../shared/model';
 import type { Placed } from '..';
 
-function fish(id: string, source: string, probe?: Probe): Entity {
-  return { id, source, name: id, kind: 'host', probe, status: 'up', metrics: {} };
+function fish(id: string, source: string, probe?: Probe, tags?: string[]): Entity {
+  return { id, source, name: id, kind: 'host', probe, tags, status: 'up', metrics: {} };
 }
 
 function at(entity: Entity, x: number, y: number): Placed {
@@ -41,6 +41,29 @@ describe('schoolKey', () => {
 
   it('reads a fish without a probe as the most basic check', () => {
     expect(schoolKey(fish('a', 'ridgeway'))).toBe(schoolKey(fish('a', 'ridgeway', 'ping')));
+  });
+
+  it('groups fish that share a leading tag into one school', () => {
+    // Same tag, different districts and species — the tag is the relation.
+    expect(schoolKey(fish('a', 'ridgeway', 'ping', ['stack=paperless']))).toBe(
+      schoolKey(fish('b', 'pines', 'tcp', ['stack=paperless'])),
+    );
+  });
+
+  it('separates fish with different leading tags', () => {
+    expect(schoolKey(fish('a', 'ridgeway', 'ping', ['stack=paperless']))).not.toBe(
+      schoolKey(fish('a', 'ridgeway', 'ping', ['stack=immich'])),
+    );
+  });
+
+  it('reads a tagged fish’s leading tag as its school', () => {
+    expect(schoolKey(fish('a', 'ridgeway', 'ping', ['host=harbor']))).toBe('host=harbor');
+  });
+
+  it('keeps a tagged fish apart from an untagged one', () => {
+    expect(schoolKey(fish('a', 'ridgeway', 'ping', ['host=harbor']))).not.toBe(
+      schoolKey(fish('b', 'ridgeway', 'ping')),
+    );
   });
 });
 

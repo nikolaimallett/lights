@@ -11,9 +11,14 @@ export interface Source {
   credentials?: string;
   /** Poll interval in ms; real-time sources ignore it. */
   interval?: number;
+  /** PromQL expressions to run; prometheus sources only (design.md §Ingestion). */
+  queries?: string[];
 }
 
-export type Status = 'up' | 'down' | 'pending' | 'maintenance' | 'unknown';
+// A light that is lit but unwell: running, yet the source reports it failing
+// — a Docker container whose healthcheck fails. It reads between up and down:
+// alive, but not alright (design.md §World model).
+export type Status = 'up' | 'down' | 'pending' | 'maintenance' | 'degraded' | 'unknown';
 
 export type Kind = 'host' | 'service' | 'endpoint' | 'query';
 
@@ -30,7 +35,14 @@ export interface Entity {
   /** How the entity is checked. Scenes that read it fall back quietly
    *  without one; `kind` stays off the canvas. */
   probe?: Probe;
+  /** Tags carried from the source — Uptime Kuma monitor tags, as plain
+   *  strings. A shared tag means "related" to a scene that groups by it
+   *  (flows.md 0.3.0); optional, and off the canvas when absent. */
+  tags?: string[];
   status: Status;
+  /** Metrics as plain numbers — a key may carry its unit as a suffix
+   *  (latencyMs, cpuPct, memoryMb); a unit lights cannot know (a PromQL
+   *  value) stays bare rather than guessed. */
   metrics?: Record<string, number>;
 }
 

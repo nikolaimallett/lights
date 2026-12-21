@@ -67,17 +67,24 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 
 ### 0.3.0 — Real sources
 
-- [ ] Uptime Kuma adapter (Socket.IO).
-- [ ] Prometheus adapter.
-- [ ] Beszel adapter.
-- [ ] File-first source config (and a settings UI later).
-- [ ] Short ring-buffer history for subtle trends.
+- [x] Uptime Kuma adapter (Socket.IO).
+- [x] Prometheus adapter.
+- [x] Beszel adapter.
+- [x] File-first source config (and a settings UI later).
+- [x] Short ring-buffer history for subtle trends.
 - [ ] Roads and traffic from real data — ideally a network-tap source whose
       observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
-- [ ] Weather / season / time-of-day shifts (motivated).
-- [ ] The world model grows `tags` (from Uptime Kuma monitor tags), so the
+- [x] Weather / season / time-of-day shifts (motivated).
+- [x] The world model grows `tags` (from Uptime Kuma monitor tags), so the
       aquarium's schools can follow tagged groups — "related" would mean a
       shared tag, not only a shared species.
+- [x] Hover and click detail: a quiet label names the light under the pointer,
+      and a click reads it out — source, kind, probe, tags, status, and the
+      metrics it carries — drawn on the canvas and retreating when not in use.
+      Kiosk mode stays interaction-free.
+- [x] The selected light is marked in the scene — a faint ring that follows
+      the tank's fish as they swim — so a pinned light stays findable while
+      its readout is open.
 
 ### 0.4.0 — Sharing it
 
@@ -97,7 +104,7 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
 - **Theme = scene.** A theme is a full landscape (terrain, palette, lighting), not
   a color swap. Themes support palette tweaks.
 - **Scenes are swappable.** The view resolves a scene from `?theme=` — the
-  valley by default, the aquarium on request. The server never knows which
+  aquarium by default, the valley on request. The server never knows which
   one is drawing. Per-theme roadmaps live in [`themes.md`](themes.md).
 - **One light, three channels.** Every entity is the same light shape; what it means
   is carried by three independent channels. **Placement** says which district it lives
@@ -117,6 +124,16 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
   rendering, and what matters is that its rate is driven by real data; water
   texture (caustics, swaying kelp) is the tank's shimmer.
 
+### The environment
+
+The sky follows the clock and the season follows the calendar — two motivated
+shifts, each driven by real data or a deliberate, named rule (UI.md: every
+environmental element is motivated). The valley is the open scene, so it
+carries them: its sky interpolates through the day by the wall clock, tinted by
+the season. The aquarium is underwater and indoors, so none of these reach it
+and it draws the same tank at every hour. The environment is the view's reading
+of the wall clock; the server stays theme-agnostic and knows nothing of it.
+
 ### Flows
 
 1. **First run.** The server starts, generates the estate (synthetic in 0.1.0), places
@@ -130,8 +147,9 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
 
 ### Interaction
 
-0.1.0 is **view only** — it shows the estate and nothing else. Hover and click detail
-are deferred; if they return, they must stay quiet and retreat when not in use.
+0.1.0 is **view only** — it shows the estate and nothing else. Hover and click
+detail returned in 0.3.0: they stay quiet, drawn on the canvas, and retreat
+when not in use. Kiosk mode stays interaction-free.
 
 ### Wall-display (kiosk) mode
 

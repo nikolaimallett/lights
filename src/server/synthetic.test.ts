@@ -86,7 +86,7 @@ describe('createSyntheticEstate', () => {
       for (const entity of current) {
         const changed = events.find((e) => e.entityId === entity.id);
         expect(entity.status).toBe(changed ? changed.to : byId.get(entity.id)!.status);
-        expect(entity.metrics!.latency).toBeGreaterThan(0);
+        expect(entity.metrics!.latencyMs).toBeGreaterThan(0);
       }
       previous = current;
     }

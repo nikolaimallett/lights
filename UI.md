@@ -171,11 +171,11 @@ confused with a dim `up`.
 
 ### Warm is good, cold is bad
 
-A light's hue carries its trend, and the default theme reads it the way a home does:
+A light's hue carries its trend, and the valley reads it the way a home does:
 cozy orange sodium lights, warm streetlamps, and a fireplace are *good*; defective
 purple LEDs and harsh office fluorescents are *bad*. Improving drifts warm, degrading
 drifts cold, and stable stays clear. It's a convention, not a law — other themes may
-read hue differently — but in the default scene, warmth means things are alright.
+read hue differently — but in the valley, warmth means things are alright.
 
 ### Every environmental element is motivated
 

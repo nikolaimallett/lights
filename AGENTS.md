@@ -5,8 +5,8 @@
 lights is a monitoring platform whose primary output is a view, not a dashboard:
 it renders the status lights of your infrastructure as a night landscape — a
 valley of flickering lights, or an aquarium. Node/TypeScript end to end: a
-`node:http` server ingests monitoring state (synthetic in 0.1.0; Uptime Kuma,
-Prometheus, and Beszel adapters later), normalizes it into a shared world model,
+`node:http` server ingests monitoring state (synthetic, plus the Uptime Kuma,
+Prometheus, and Beszel adapters), normalizes it into a shared world model,
 and streams it over SSE to a Canvas 2D client. A theme is a full landscape
 registered client-side and resolved from `?theme=`; the server never knows which
 one is drawing. The target user glances at the estate and sees anomalies at a
@@ -34,7 +34,8 @@ These cause security failures if violated:
 ## Project layout
 
 - `src/server/` — `node:http` server: SSE stream, ingestion (synthetic
-  generator for now), transition diffing.
+  generator and real-source adapters), transition diffing, and the short
+  ring-buffer history the trends are read from.
 - `src/shared/` — the world model (Source → Entity → Event), shared by server
   and view.
 - `src/view/` — Canvas 2D client: world store, render loop, kiosk mode.
@@ -55,7 +56,9 @@ These cause security failures if violated:
 
 - TypeScript strict, ESM (`"type": "module"`); `tsc --noEmit` is the check.
 - Zero runtime dependencies is deliberate: `node:http` on the server, Canvas 2D
-  in the view. Don't add frameworks or bundler ceremony.
+  in the view. Don't add frameworks or bundler ceremony. The one exception is a
+  protocol client where a source doesn't speak HTTP — the Uptime Kuma adapter
+  uses `socket.io-client` to speak Kuma's Socket.IO (design.md §Ingestion).
 - Comments cite design rationale by pointing at the docs (e.g.
   `design.md §Credentials`, `UI.md`) — keep that habit.
 - Architectural invariants worth preserving: the server stays theme-agnostic,

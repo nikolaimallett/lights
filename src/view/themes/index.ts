@@ -43,6 +43,21 @@ export interface Theme {
     w: number,
     h: number,
   ): void;
+  /** Which entity, if any, sits under this canvas point (px), or null. The
+   *  scene answers in its own medium — a light holds its placed point, a
+   *  swimming fish holds where it swims — so the view asks rather than
+   *  computes. Optional: a scene that does not answer is simply not asked. */
+  hitTest?(
+    x: number,
+    y: number,
+    placed: readonly Placed[],
+    w: number,
+    h: number,
+  ): Entity | null;
+  /** Marks the selected light in the scene's own medium — the valley rings
+   *  its halo, the tank rings the fish as it swims. Optional: a scene that
+   *  does not mark simply isn't marked. */
+  drawSelection?(ctx: CanvasRenderingContext2D, x: number, y: number, entity: Entity): void;
 }
 
 const REGISTRY: Record<string, Theme> = {
@@ -57,5 +72,5 @@ export function resolveTheme(params: URLSearchParams): Theme {
   // ?theme=__proto__ resolves to Object.prototype — truthy, but not a theme —
   // and the render loop dies on its first frame. Only own keys count.
   if (id !== null && Object.hasOwn(REGISTRY, id)) return REGISTRY[id];
-  return REGISTRY.valley;
+  return REGISTRY.tank;
 }

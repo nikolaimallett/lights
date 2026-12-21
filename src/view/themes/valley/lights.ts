@@ -3,7 +3,7 @@
 
 import type { Entity, Status } from '../../../shared/model';
 import { unitHash } from '../../hash';
-import { LOOKS, WARM_TONES, type Look } from './theme';
+import { LOOKS, SELECTION, WARM_TONES, type Look } from './theme';
 
 // Bake sprites at 2x so halos stay crisp on retina.
 const SUPER = 2;
@@ -36,8 +36,8 @@ export function warmthFor(entity: Entity): number {
 
 // A lit light's color temperature is a property of the fixture, picked
 // deterministically from its id so the estate has texture instead of one bulb
-// repeated. Only lit statuses carry it — an ember or a faint light already
-// reads its own story. -1 means "no warm tone".
+// repeated. Only the lit statuses that read well carry it — an ember, a faint
+// light, or a sick one already reads its own story. -1 means "no warm tone".
 const WARM_SALT = 11;
 
 function toneIndexFor(entity: Entity, status: Status): number {
@@ -158,6 +158,23 @@ export function drawStatic(
   ctx.globalAlpha = alpha;
   ctx.drawImage(canvas, x - look.glow, y - look.glow, look.glow * 2, look.glow * 2);
   ctx.globalAlpha = 1;
+}
+
+// The selected light is marked, not changed: a faint ring outside the halo.
+// The halo and core stay as they were, so status and trend keep reading.
+export function drawSelectionRing(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  entity: Entity,
+) {
+  ctx.save();
+  ctx.strokeStyle = rgba(SELECTION.rgb, SELECTION.alpha);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x, y, LOOKS[entity.status].glow + 4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 // Animating lights are few at a time, so a fresh gradient per frame is fine —

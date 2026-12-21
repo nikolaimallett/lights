@@ -3,3 +3,6 @@ public/view.js
 public/view.js.map
 # Source credentials live out-of-band and are never committed (design.md §Credentials).
 secrets.yml
+# The real source config encodes an estate's topology; lights.example.toml
+# documents the shape (design.md §Configuration).
+lights.toml

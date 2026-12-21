@@ -1,9 +1,15 @@
 import { createServer } from 'node:http';
 import type { ServerResponse } from 'node:http';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Event } from '../shared/model';
-import { createSyntheticEstate } from './synthetic';
+import type { Event, Source } from '../shared/model';
+import { loadSources, resolveCredential } from './config';
+import { createWorld, type Adapter, type World } from './ingest';
+import { beszelAdapter } from './beszel';
+import { kumaAdapter } from './kuma';
+import { prometheusAdapter } from './prometheus';
+import { createSyntheticEstate, syntheticAdapter } from './synthetic';
 
 // Read an environment variable as a number. Unset or empty falls back; a
 // value that is not the kind of number asked for stops the server plainly
@@ -49,12 +55,90 @@ const size = envNumber(
   (n) => Number.isInteger(n) && n >= 1,
   'a whole number of lights (1 or more)',
 );
-const estate = createSyntheticEstate({ seed, size });
+
+// What lights the scene: the config file when one exists, the synthetic
+// estate otherwise. LIGHTS_CONFIG points the server elsewhere if needed
+// (design.md §Configuration).
+const requested = process.env.LIGHTS_CONFIG?.trim() ?? '';
+const CONFIG_PATH =
+  requested === '' ? join(import.meta.dirname, '..', '..', 'lights.toml') : requested;
+
+// The world is built before the client set and the broadcast helpers exist,
+// and those helpers read the world — so the first-sighting nudge goes through
+// this holder, which buildWorld wires and the bottom of the file fills in.
+let resync: () => void = () => {};
+
+/** Every real source type has an adapter (flows.md 0.3.0); an unknown one
+ *  says plainly rather than pretend the source is lit. */
+function buildAdapter(source: Source): Adapter {
+  if (source.type === 'uptime-kuma') {
+    if (!source.url) {
+      throw new Error(`source "${source.id}" is uptime-kuma but has no url`);
+    }
+    if (!source.credentials) {
+      throw new Error(
+        `source "${source.id}" is uptime-kuma but has no credentials — ` +
+          `add credentials = "..." and export the token it names`,
+      );
+    }
+    return kumaAdapter(source, resolveCredential(source.credentials));
+  }
+  if (source.type === 'prometheus') {
+    if (!source.url) {
+      throw new Error(`source "${source.id}" is prometheus but has no url`);
+    }
+    return prometheusAdapter(source);
+  }
+  if (source.type === 'beszel') {
+    if (!source.url) {
+      throw new Error(`source "${source.id}" is beszel but has no url`);
+    }
+    if (!source.credentials) {
+      throw new Error(
+        `source "${source.id}" is beszel but has no credentials — ` +
+          `add credentials = "..." and export the token it names`,
+      );
+    }
+    return beszelAdapter(source, resolveCredential(source.credentials));
+  }
+  throw new Error(`no adapter for source type "${source.type}" yet`);
+}
+
+function buildWorld(): { world: World; scene: string } {
+  if (requested !== '' && !existsSync(CONFIG_PATH)) {
+    throw new Error(`LIGHTS_CONFIG points at ${CONFIG_PATH}, which is not there`);
+  }
+  if (!existsSync(CONFIG_PATH)) {
+    const estate = createSyntheticEstate({ seed, size });
+    return {
+      world: createWorld([syntheticAdapter(estate)], { onFirstSighting: () => resync() }),
+      scene: `seed ${seed}, ${size} lights`,
+    };
+  }
+  const sources = loadSources(CONFIG_PATH);
+  return {
+    world: createWorld(sources.map(buildAdapter), { onFirstSighting: () => resync() }),
+    scene: `${sources.length} sources from ${CONFIG_PATH}`,
+  };
+}
+
+// A misconfigured estate stops the server plainly rather than limping on —
+// the same habit as envNumber above.
+function mustBuildWorld(): { world: World; scene: string } {
+  try {
+    return buildWorld();
+  } catch (error) {
+    console.error(`lights: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  }
+}
+
+const { world, scene } = mustBuildWorld();
 
 const clients = new Set<ServerResponse>();
 
 function snapshotFrame() {
-  return `event: snapshot\ndata: ${JSON.stringify(estate.snapshot())}\n\n`;
+  return `event: snapshot\ndata: ${JSON.stringify(world.snapshot())}\n\n`;
 }
 
 function broadcast(event: Event) {
@@ -73,6 +157,12 @@ function broadcastSnapshot() {
     if (!client.destroyed) client.write(frame);
   }
 }
+
+resync = broadcastSnapshot;
+// Take the estate's first reading before the first client can ask, so a
+// snapshot on connect carries what the world already holds. The first-sighting
+// nudge is already wired, so a source that arrives later resyncs the wall.
+world.tick();
 
 const ASSETS: Record<string, { file: string; type: string }> = {
   '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
@@ -131,7 +221,7 @@ const server = createServer(async (req, res) => {
 });
 
 setInterval(() => {
-  for (const event of estate.step()) {
+  for (const event of world.tick()) {
     console.log(`${event.entityId} ${event.from} -> ${event.to}`);
     broadcast(event);
   }
@@ -140,5 +230,5 @@ setInterval(() => {
 setInterval(broadcastSnapshot, SNAPSHOT_MS);
 
 server.listen(PORT, () => {
-  console.log(`lights listening on http://localhost:${PORT} (seed ${seed}, ${size} lights)`);
+  console.log(`lights listening on http://localhost:${PORT} (${scene})`);
 });

@@ -1,5 +1,6 @@
-// Schooling: related fish — same district and species — swim together as a
-// loose school rather than each holding its own territory (themes.md). A
+// Schooling: related fish swim together as a loose school rather than each
+// holding its own territory (themes.md). Related means a shared tag when an
+// entity carries one (flows.md 0.3.0), else one district and species. A
 // school's home is the centroid of its members' placed points; the school
 // travels the tank between columns on a slow seeded path while staying at its
 // species' depth. The estate still reads: placement says which district the
@@ -39,9 +40,12 @@ const SALTS = { travel: 135, travelSlow: 136, bob: 137, station: 133, stationAng
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** A school's identity: the district (source) × the species (probe). */
+/** A school's identity: the entity's leading tag when it carries one — a
+ *  shared tag means "related" (flows.md 0.3.0) — else the district (source) ×
+ *  the species (probe). */
 export function schoolKey(entity: Entity): string {
-  return `${entity.source}\u0000${entity.probe ?? 'ping'}`;
+  const tag = entity.tags?.[0];
+  return tag ?? `${entity.source}\u0000${entity.probe ?? 'ping'}`;
 }
 
 /** Where a school sits: the centroid of its members' placed points and their

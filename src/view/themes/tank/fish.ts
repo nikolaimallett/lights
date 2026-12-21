@@ -6,7 +6,7 @@
 
 import type { Entity, Status } from '../../../shared/model';
 import { unitHash } from '../../hash';
-import { SPEED, SPECIES, SUBSTRATE, WATER_COLUMN, type Species } from './theme';
+import { SELECTION, SPEED, SPECIES, SUBSTRATE, WATER_COLUMN, type Species } from './theme';
 import { schoolHome, schoolOf } from './schooling';
 import { shelterFor } from './shelter';
 import type { Transition } from '..';
@@ -24,6 +24,10 @@ const FRY_PACE = 0.4;
 const REST_PACE = 0.18;
 const VEILED_PACE = 0.35;
 const FRY_SCALE = 0.6;
+// How far a sick fish is held off upright, rad — between an upright swim (0)
+// and a belly-up death (π): still swimming, but lit-but-unwell reads in the
+// hold rather than in the pace (which is the trend channel's).
+const SICK_DROOP = 0.55;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -78,7 +82,7 @@ export function individualFor(entity: Entity): Individual {
   };
 }
 
-export type Posture = 'swim' | 'fry' | 'rest' | 'dead' | 'veiled';
+export type Posture = 'swim' | 'fry' | 'rest' | 'sick' | 'dead' | 'veiled';
 
 export function postureFor(status: Status): Posture {
   switch (status) {
@@ -88,6 +92,8 @@ export function postureFor(status: Status): Posture {
       return 'fry';
     case 'maintenance':
       return 'rest';
+    case 'degraded':
+      return 'sick';
     case 'down':
       return 'dead';
     case 'unknown':
@@ -119,6 +125,36 @@ interface Swimmer {
 
 const swimmers = new Map<string, Swimmer>();
 
+// Where each fish was last drawn, px. A school travels away from its placed
+// points, so the tank names a fish where it swims, not where it lives
+// (flows.md 0.3.0).
+const drawn = new Map<string, { x: number; y: number }>();
+
+/** Where a fish was last drawn, px — undefined before its first frame. */
+export function drawnAt(id: string): { x: number; y: number } | undefined {
+  return drawn.get(id);
+}
+
+// The selected fish is marked where it swims, not where it lives: a faint
+// ring that follows the swim. The body is untouched, so coloration and
+// posture keep reading.
+export function drawSelectionRing(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  entity: Entity,
+) {
+  const at = drawn.get(entity.id) ?? { x, y };
+  const ind = individualFor(entity);
+  ctx.save();
+  ctx.strokeStyle = rgba(SELECTION.rgb, SELECTION.alpha);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, ind.species.length * ind.scale * 0.8 + 4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 // One rendered moment of a fish: where it is, how it's held, how fast it
 // beats. Status sets the posture; trend bends the pace; the id sets the
 // individual.
@@ -148,6 +184,10 @@ function anchorFor(posture: Posture, x: number, y: number, h: number) {
 function steadySpeed(entity: Entity, ind: Individual, posture: Posture): number {
   switch (posture) {
     case 'swim':
+      return swimSpeed(entity, ind);
+    case 'sick':
+      // A sick fish keeps its species' pace — the droop carries the status,
+      // the pace stays the trend channel's.
       return swimSpeed(entity, ind);
     case 'fry':
       return ind.species.pace * FRY_PACE;
@@ -202,8 +242,10 @@ function swimmerFor(entity: Entity, ind: Individual, speed: number, now: number)
     // enough hysteresis that a near-still fish doesn't flicker.
     const dir = Math.cos(s.heading);
     if (dir * s.facing < -0.25) s.facing = dir >= 0 ? 1 : -1;
-    // The tail beats at a rate the pace sets.
-    s.beat += dt * Math.PI * 2 * clamp((0.9 * speed) / ind.species.length, 1.1, 5);
+    // The tail beats at a rate the pace sets — body-lengths per second, so a
+    // big slow fish still beats rather than freezing; the floor keeps the
+    // slowest postures (rest, veiled) alive.
+    s.beat += dt * Math.PI * 2 * clamp((1.4 * speed) / ind.species.length, 0.7, 5);
   }
   return s;
 }
@@ -228,6 +270,20 @@ function postureFrame(
         x: home.x + s.dx,
         y: home.y + s.dy,
         roll: 0,
+        scale: ind.scale,
+        alpha: 1,
+        speed: swimSpeed(entity, ind),
+        veil: 0,
+        facing: s.facing,
+      };
+    case 'sick':
+      // A sick fish still swims and still rides its school — it is running —
+      // but it is held at a droop, the posture channel's reading of lit-but-
+      // unwell. The dead leave the school for the gravel; the sick do not.
+      return {
+        x: home.x + s.dx,
+        y: home.y + s.dy,
+        roll: SICK_DROOP,
         scale: ind.scale,
         alpha: 1,
         speed: swimSpeed(entity, ind),
@@ -441,6 +497,8 @@ export function drawFish(
     const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now, home, shelter);
     frame = blendFrames(from, frame, easeOutCubic(anim.t));
   }
+  // Where the fish is this frame: the hit test names it where it swims.
+  drawn.set(entity.id, { x: frame.x, y: frame.y });
 
   const k = frame.scale / ind.scale;
   const sprite = bodySprite(entity, ind);

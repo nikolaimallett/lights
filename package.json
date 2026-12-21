@@ -9,6 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
+  "dependencies": {
+    "socket.io-client": "^4.8.0"
+  },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
