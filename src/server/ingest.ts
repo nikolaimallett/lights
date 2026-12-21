@@ -11,7 +11,7 @@ import { diff } from './world';
 // higher-is-worse — a latency or a load below its baseline is a light on the
 // upswing — and a metric lights cannot read a direction for (a PromQL value,
 // a busy-but-healthy CPU) leaves the light neutral rather than guessing.
-const TRENDY_KEYS = ['latency', 'load'] as const;
+const TRENDY_KEYS = ['latencyMs', 'load'] as const;
 
 /** A source's contribution to the world. A pull adapter polls on its own
  *  schedule inside refresh(); a push adapter ignores it — its socket keeps

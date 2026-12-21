@@ -14,20 +14,52 @@ describe('panelLines', () => {
     const entity = light({
       probe: 'http',
       tags: ['prod', 'web'],
-      metrics: { latency: 42.5, trend: 0.3 },
+      metrics: { latencyMs: 42.5, trend: 0.3 },
     });
     expect(panelLines(entity)).toEqual([
       'web-01',
       'up · service · http',
       'source: kuma',
       'tags: prod, web',
-      'latency: 42.5',
+      'latency: 42.5 ms',
       'trend: 0.3',
     ]);
   });
 
   it('says only what a light carries', () => {
     expect(panelLines(light())).toEqual(['web-01', 'up · service', 'source: kuma']);
+  });
+});
+
+describe('metric units', () => {
+  /** The metric lines of a readout, without the name and shape above them. */
+  function metricLines(metrics: Record<string, number>): string[] {
+    return panelLines(light({ metrics })).slice(3);
+  }
+
+  it('speaks a unit suffix plainly', () => {
+    expect(metricLines({ latencyMs: 42.5 })).toEqual(['latency: 42.5 ms']);
+  });
+
+  it('reads a percent without a space', () => {
+    expect(metricLines({ cpuPct: 34, memoryPct: 62, diskPct: 71 })).toEqual([
+      'cpu: 34%',
+      'memory: 62%',
+      'disk: 71%',
+    ]);
+  });
+
+  it('reads an absolute memory as MB, and a gigabyte as one', () => {
+    expect(metricLines({ memoryMb: 116.5 })).toEqual(['memory: 116.5 MB']);
+    expect(metricLines({ memoryMb: 16384 })).toEqual(['memory: 16.4 GB']);
+  });
+
+  it('leaves a key with no unit bare', () => {
+    expect(metricLines({ load: 1.23, value: 3.14, trend: 0.35 })).toEqual([
+      'load: 1.23',
+      'value: 3.14',
+      'trend: 0.35',
+    ]);
   });
 });
 

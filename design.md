@@ -71,7 +71,7 @@ The smallest thing that gets a light.
 | `probe` | How the entity is monitored — `ping` / `http` / `tcp` / `dns`. Optional; the aquarium reads it as fish species, the valley ignores it. |
 | `tags` | Tags carried from the source, as plain strings. A shared tag means "related" to a scene that groups by it (flows.md 0.3.0); optional, and off the canvas when absent. |
 | `status` | `up` / `down` / `pending` / `maintenance` / `degraded` / `unknown`. A `degraded` light is lit but unwell — running, yet the source reports it failing. |
-| `metrics` | Optional key/value (latency, cpu, …). |
+| `metrics` | Optional key/value. Keys carry their unit — `latencyMs`, `cpuPct`, `memoryMb`; a value lights cannot read a unit for (a PromQL value) stays bare. |
 | `placement` | Scene-specific position. Computed client-side, deterministically from the entity id, and tied to the theme — the server stays theme-agnostic. Not stored by the user. |
 
 ### Event

@@ -40,6 +40,9 @@ export interface Entity {
    *  (flows.md 0.3.0); optional, and off the canvas when absent. */
   tags?: string[];
   status: Status;
+  /** Metrics as plain numbers — a key may carry its unit as a suffix
+   *  (latencyMs, cpuPct, memoryMb); a unit lights cannot know (a PromQL
+   *  value) stays bare rather than guessed. */
   metrics?: Record<string, number>;
 }
 

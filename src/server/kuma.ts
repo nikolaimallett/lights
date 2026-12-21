@@ -91,7 +91,7 @@ export function monitorToEntity(
     probe: PROBE_BY_TYPE[monitor.type],
     tags: tags && tags.length > 0 ? tags : undefined,
     status,
-    metrics: typeof ping === 'number' ? { latency: ping } : undefined,
+    metrics: typeof ping === 'number' ? { latencyMs: ping } : undefined,
   };
 }
 

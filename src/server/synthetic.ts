@@ -175,7 +175,7 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
       const name = `${word}-${String(generation).padStart(2, '0')}`;
       const id = `${district.id}:${name}`;
       const status = bootStatus(rng);
-      const latency = Math.round((4 + rng() * 56) * 10) / 10;
+      const latencyMs = Math.round((4 + rng() * 56) * 10) / 10;
       entities.push({
         id,
         source: district.id,
@@ -183,9 +183,9 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
         kind: district.kind,
         probe: pickProbe(district.probeMix, rng),
         status,
-        metrics: { latency, trend: 0 },
+        metrics: { latencyMs, trend: 0 },
       });
-      baselines.set(id, latency);
+      baselines.set(id, latencyMs);
     }
   });
 
@@ -201,13 +201,13 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
       const prev = entities;
       entities = prev.map((entity) => {
         const metrics = { ...entity.metrics };
-        metrics.latency = nextLatency(metrics.latency ?? 10, rng);
+        metrics.latencyMs = nextLatency(metrics.latencyMs ?? 10, rng);
         // The hue channel's signal: latency drifting above or below the slow
         // baseline. Improving reads warm, degrading reads cold.
-        const baseline = baselines.get(entity.id) ?? metrics.latency;
-        baselines.set(entity.id, baseline + (metrics.latency - baseline) * BASELINE_ALPHA);
+        const baseline = baselines.get(entity.id) ?? metrics.latencyMs;
+        baselines.set(entity.id, baseline + (metrics.latencyMs - baseline) * BASELINE_ALPHA);
         metrics.trend =
-          Math.round(clamp((baseline - metrics.latency) / Math.max(baseline, 1), -1, 1) * 100) /
+          Math.round(clamp((baseline - metrics.latencyMs) / Math.max(baseline, 1), -1, 1) * 100) /
           100;
         return { ...entity, status: nextStatus(entity.status, rng), metrics };
       });

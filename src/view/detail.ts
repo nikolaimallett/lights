@@ -31,6 +31,27 @@ export function formatMetric(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
+// The estate's own convention: a metric key may carry its unit as a suffix —
+// latencyMs, cpuPct, memoryMb — and the readout says it plainly instead. A
+// key with no suffix prints as it is, so a unit lights cannot know (a PromQL
+// value) stays bare rather than guessed.
+const UNITS: Record<string, string> = { Ms: 'ms', Pct: '%', Mb: 'MB' };
+
+/** One metric line: the key with its unit spoken plainly — "latency: 42.5
+ *  ms", "cpu: 34%" — and a memory past a gigabyte reads as one. */
+function metricLine(key: string, value: number): string {
+  for (const [suffix, unit] of Object.entries(UNITS)) {
+    if (!key.endsWith(suffix)) continue;
+    const name = key.slice(0, -suffix.length);
+    if (unit === 'MB' && value >= 1000) {
+      const gb = Math.round((value / 1000) * 10) / 10;
+      return `${name}: ${gb} GB`;
+    }
+    return `${name}: ${formatMetric(value)}${unit === '%' ? '' : ' '}${unit}`;
+  }
+  return `${key}: ${formatMetric(value)}`;
+}
+
 /** What a pinned light says: its name, its status and shape, its source, its
  *  tags, and every metric it carries. Pure, so the readout is testable. */
 export function panelLines(entity: Entity): string[] {
@@ -41,7 +62,7 @@ export function panelLines(entity: Entity): string[] {
   lines.push(`source: ${entity.source}`);
   if (entity.tags?.length) lines.push(`tags: ${entity.tags.join(', ')}`);
   for (const [key, value] of Object.entries(entity.metrics ?? {})) {
-    lines.push(`${key}: ${formatMetric(value)}`);
+    lines.push(metricLine(key, value));
   }
   return lines;
 }

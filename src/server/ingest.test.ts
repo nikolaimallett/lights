@@ -104,15 +104,15 @@ describe('createWorld', () => {
 
   it('clones what the snapshot hands out', () => {
     const source = swappable();
-    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: { latency: 10 } }]);
+    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: { latencyMs: 10 } }]);
     const world = createWorld([source.adapter]);
     world.tick(0);
     const first = world.snapshot(0);
     first.entities[0].status = 'down';
-    first.entities[0].metrics!.latency = 999;
+    first.entities[0].metrics!.latencyMs = 999;
     const second = world.snapshot(1000);
     expect(second.entities[0].status).toBe('up');
-    expect(second.entities[0].metrics?.latency).toBe(10);
+    expect(second.entities[0].metrics?.latencyMs).toBe(10);
   });
 
   it('lights the synthetic estate through the world', () => {
@@ -145,11 +145,11 @@ function trendOfALight(
 
 describe('the world reads trends from history', () => {
   it('reads a climbing latency as degrading', () => {
-    expect(trendOfALight(10, (latency) => ({ latency }))).toBe(-0.33);
+    expect(trendOfALight(10, (latency) => ({ latencyMs: latency }))).toBe(-0.33);
   });
 
   it('reads a falling latency as improving', () => {
-    expect(trendOfALight(-10, (latency) => ({ latency }))).toBe(0.5);
+    expect(trendOfALight(-10, (latency) => ({ latencyMs: latency }))).toBe(0.5);
   });
 
   it('leaves a metric the channel does not read neutral', () => {
@@ -157,15 +157,15 @@ describe('the world reads trends from history', () => {
   });
 
   it('leaves an entity that carries its own trend alone', () => {
-    expect(trendOfALight(0, (latency) => ({ latency, trend: 0.5 }))).toBe(0.5);
+    expect(trendOfALight(0, (latency) => ({ latencyMs: latency, trend: 0.5 }))).toBe(0.5);
   });
 
   it('reads no trend until the history has a past', () => {
     const source = swappable();
     const world = createWorld([source.adapter]);
-    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: { latency: 10 } }]);
+    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: { latencyMs: 10 } }]);
     world.tick(0);
-    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: { latency: 20 } }]);
+    source.set([{ ...entity('a', 'ridgeway', 'up'), metrics: { latencyMs: 20 } }]);
     world.tick(60_000);
     expect(world.snapshot(60_000).entities[0].metrics?.trend).toBeUndefined();
   });

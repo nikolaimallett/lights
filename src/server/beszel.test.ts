@@ -22,15 +22,15 @@ function container(fields: Partial<BeszelContainer> = {}): BeszelContainer {
 describe('statsToMetrics', () => {
   it('reads the flat numbers a stats record carries', () => {
     const stats: BeszelStats = { cpu: 12.5, mp: 40, dp: 61, la: [0.5, 0.4, 0.3] };
-    expect(statsToMetrics(stats)).toEqual({ cpu: 12.5, memory: 40, disk: 61, load: 0.5 });
+    expect(statsToMetrics(stats)).toEqual({ cpuPct: 12.5, memoryPct: 40, diskPct: 61, load: 0.5 });
   });
 
   it('skips the keys a record does not carry', () => {
-    expect(statsToMetrics({ cpu: 3 })).toEqual({ cpu: 3 });
+    expect(statsToMetrics({ cpu: 3 })).toEqual({ cpuPct: 3 });
   });
 
   it('reads no load when the record carries none', () => {
-    expect(statsToMetrics({ mp: 40 })).toEqual({ memory: 40 });
+    expect(statsToMetrics({ mp: 40 })).toEqual({ memoryPct: 40 });
   });
 
   it('reads no metrics from an empty record', () => {
@@ -88,9 +88,9 @@ describe('systemToEntity', () => {
   it('carries metrics when a stats record is along', () => {
     const stats: BeszelStats = { cpu: 12.5, mp: 40, dp: 61, la: [0.5, 0.4, 0.3] };
     expect(systemToEntity('beszel', system('up'), stats).metrics).toEqual({
-      cpu: 12.5,
-      memory: 40,
-      disk: 61,
+      cpuPct: 12.5,
+      memoryPct: 40,
+      diskPct: 61,
       load: 0.5,
     });
   });
@@ -179,7 +179,7 @@ describe('containerToEntity', () => {
 
   it('carries the cpu and memory as metrics', () => {
     const entity = containerToEntity('beszel', container({ cpu: 0.5, memory: 116.5 }));
-    expect(entity.metrics).toEqual({ cpu: 0.5, memory: 116.5 });
+    expect(entity.metrics).toEqual({ cpuPct: 0.5, memoryMb: 116.5 });
   });
 
   it('reads the status from the Docker status and the healthcheck', () => {

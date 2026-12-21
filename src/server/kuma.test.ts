@@ -77,9 +77,9 @@ describe('monitorToEntity', () => {
     expect(monitorToEntity('k', monitor({ active: true })).status).toBe('unknown');
   });
 
-  it('carries the heartbeat ping as latency', () => {
+  it('carries the heartbeat ping as latencyMs', () => {
     const entity = monitorToEntity('k', monitor(), heartbeat({ ping: 42 }));
-    expect(entity.metrics).toEqual({ latency: 42 });
+    expect(entity.metrics).toEqual({ latencyMs: 42 });
   });
 
   it('omits metrics when the ping is absent or null', () => {

@@ -21,8 +21,8 @@ export interface BeszelSystem {
 // The slice of a Beszel container record lights reads. `status` is Docker's
 // own, human-readable ("Up 6 days", "Exited (1) …"); `health` is the
 // healthcheck reading: 0 none, 1 starting, 2 healthy, 3 unhealthy. The cpu and
-// memory ride along as metrics — note a container's memory is an absolute,
-// while a system's memory is a percentage.
+// memory ride along as metrics — a container's memory is an absolute
+// (memoryMb), while a system's memory is a percentage (memoryPct).
 export interface BeszelContainer {
   id: string;
   name: string;
@@ -85,9 +85,9 @@ const PER_PAGE = 500;
 export function statsToMetrics(stats?: BeszelStats): Record<string, number> | undefined {
   if (!stats) return undefined;
   const metrics: Record<string, number> = {};
-  if (typeof stats.cpu === 'number') metrics.cpu = stats.cpu;
-  if (typeof stats.mp === 'number') metrics.memory = stats.mp;
-  if (typeof stats.dp === 'number') metrics.disk = stats.dp;
+  if (typeof stats.cpu === 'number') metrics.cpuPct = stats.cpu;
+  if (typeof stats.mp === 'number') metrics.memoryPct = stats.mp;
+  if (typeof stats.dp === 'number') metrics.diskPct = stats.dp;
   if (Array.isArray(stats.la) && typeof stats.la[0] === 'number') metrics.load = stats.la[0];
   return Object.keys(metrics).length > 0 ? metrics : undefined;
 }
@@ -152,8 +152,8 @@ export function containerToEntity(
   if (stack) tags.push(`stack=${stack}`);
   if (hostName) tags.push(`host=${hostName}`);
   const metrics: Record<string, number> = {};
-  if (typeof container.cpu === 'number') metrics.cpu = container.cpu;
-  if (typeof container.memory === 'number') metrics.memory = container.memory;
+  if (typeof container.cpu === 'number') metrics.cpuPct = container.cpu;
+  if (typeof container.memory === 'number') metrics.memoryMb = container.memory;
   return {
     id: `${sourceId}:${container.id}`,
     source: sourceId,
