@@ -119,6 +119,16 @@ interface Swimmer {
 
 const swimmers = new Map<string, Swimmer>();
 
+// Where each fish was last drawn, px. A school travels away from its placed
+// points, so the tank names a fish where it swims, not where it lives
+// (flows.md 0.3.0).
+const drawn = new Map<string, { x: number; y: number }>();
+
+/** Where a fish was last drawn, px — undefined before its first frame. */
+export function drawnAt(id: string): { x: number; y: number } | undefined {
+  return drawn.get(id);
+}
+
 // One rendered moment of a fish: where it is, how it's held, how fast it
 // beats. Status sets the posture; trend bends the pace; the id sets the
 // individual.
@@ -441,6 +451,8 @@ export function drawFish(
     const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now, home, shelter);
     frame = blendFrames(from, frame, easeOutCubic(anim.t));
   }
+  // Where the fish is this frame: the hit test names it where it swims.
+  drawn.set(entity.id, { x: frame.x, y: frame.y });
 
   const k = frame.scale / ind.scale;
   const sprite = bodySprite(entity, ind);

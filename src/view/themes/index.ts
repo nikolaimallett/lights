@@ -43,6 +43,17 @@ export interface Theme {
     w: number,
     h: number,
   ): void;
+  /** Which entity, if any, sits under this canvas point (px), or null. The
+   *  scene answers in its own medium — a light holds its placed point, a
+   *  swimming fish holds where it swims — so the view asks rather than
+   *  computes. Optional: a scene that does not answer is simply not asked. */
+  hitTest?(
+    x: number,
+    y: number,
+    placed: readonly Placed[],
+    w: number,
+    h: number,
+  ): Entity | null;
 }
 
 const REGISTRY: Record<string, Theme> = {
