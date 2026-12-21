@@ -12,14 +12,13 @@
 
 ## The valley
 
-The default scene: a night valley seen from a ridge. Brightness and pulse
-carry status, hue carries trend, placement carries the district. Its sky
-follows the clock, the season, and the weather — the open scene carries the
-environment (flows.md, The environment).
+A night valley seen from a ridge. Brightness and pulse carry status, hue
+carries trend, placement carries the district. Its sky follows the clock and
+the season — the open scene carries the environment (flows.md, The
+environment).
 
-> **Planned.** The firefly meadow will replace the valley as the default
-> scene; the valley remains as a secondary legacy theme that receives less
-> attention.
+> **Note.** The aquarium is the default scene; the valley remains as a
+> secondary theme that receives less attention.
 
 ### Roadmap
 
@@ -27,11 +26,11 @@ No open ideas yet.
 
 ## The aquarium
 
-A dim tank seen from the front; fish carry the estate. Species read the
-monitor type (`probe`), coloration is the individual's and means nothing,
-swim speed is the trend channel, posture is the status channel. It is
-underwater and indoors, so the environment — the clock, the season, the
-weather — does not reach it; it draws the same tank at every hour.
+The default scene: a dim tank seen from the front; fish carry the estate.
+Species read the monitor type (`probe`), coloration is the individual's and
+means nothing, swim speed is the trend channel, posture is the status channel.
+It is underwater and indoors, so the environment — the clock and the season —
+does not reach it; it draws the same tank at every hour.
 
 ### Roadmap
 
@@ -53,8 +52,7 @@ brightness carries status, hue carries trend.
 ### The firefly meadow
 
 A meadow at dusk; fireflies carry the estate. Blink carries status, drift is
-the rendering, hue carries trend. The planned replacement for the valley as
-the default scene.
+the rendering, hue carries trend.
 
 ### The lanterns
 

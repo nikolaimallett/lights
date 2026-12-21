@@ -16,15 +16,4 @@ describe('environmentAt', () => {
     expect(environmentAt(new Date(2026, 5, 15, 14, 30, 0)).hour).toBeCloseTo(14.5);
     expect(environmentAt(new Date(2026, 5, 15, 0, 0, 30)).hour).toBeCloseTo(30 / 3600, 6);
   });
-
-  it('snows only when the season is winter', () => {
-    expect(environmentAt(new Date(2026, 0, 15, 12, 0)).snowing).toBe(true);
-    expect(environmentAt(new Date(2026, 6, 15, 12, 0)).snowing).toBe(false);
-  });
-
-  it('pairs the season with the weather it brings', () => {
-    const winter = environmentAt(new Date(2026, 11, 15, 12, 0));
-    expect(winter.season).toBe('winter');
-    expect(winter.snowing).toBe(true);
-  });
 });

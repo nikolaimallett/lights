@@ -1,10 +1,8 @@
-// The landscape: sky, weather, and ridges. Every element here is the scene
-// itself — a night valley seen from a ridge — not decoration (UI.md). The sky
-// follows the clock, the season follows the calendar, and the weather follows
-// the season: every environmental element is motivated, never atmosphere for
-// its own sake.
+// The landscape: sky and ridges. Every element here is the scene itself — a
+// night valley seen from a ridge — not decoration (UI.md). The sky follows the
+// clock and the season follows the calendar: every environmental element is
+// motivated, never atmosphere for its own sake.
 
-import { unitHash } from '../../hash';
 import type { Environment, Season } from '../../environment';
 import { RIDGES, SEASON_TINT, SKY_KEYS, TERRAIN, type Ridge } from './theme';
 
@@ -103,30 +101,4 @@ export function drawFarRidge(ctx: CanvasRenderingContext2D, w: number, h: number
 
 export function drawNearRidge(ctx: CanvasRenderingContext2D, w: number, h: number) {
   fillRidge(ctx, w, h, TERRAIN.near, RIDGES.near);
-}
-
-// Snow in the winter air — the weather follows the season (UI.md). It is
-// texture in the shimmer's sense: part of how the scene is drawn, carrying no
-// state and asking nothing of the estate. Every flake is seeded from its
-// index, so the snow is stable across reloads and never repeats a pattern.
-const FLAKES = 110;
-
-export function drawSnow(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) {
-  const t = now / 1000;
-  ctx.fillStyle = '#dde6f0';
-  for (let i = 0; i < FLAKES; i++) {
-    const seed = unitHash(`snow:${i}`, 91);
-    const fall = 16 + 34 * unitHash(`snow:${i}`, 92);
-    const drift = 6 + 10 * unitHash(`snow:${i}`, 93);
-    const radius = 0.7 + 1.3 * unitHash(`snow:${i}`, 94);
-    // Each flake falls at its own rate and sways a little, wrapping top to
-    // bottom; the +w keeps the sway from wrapping it off the left edge.
-    const y = ((seed * (h + 24) + t * fall) % (h + 24)) - 12;
-    const x = (seed * w + Math.sin(t * 0.4 + i * 1.7) * drift + w) % w;
-    ctx.globalAlpha = 0.35 + 0.45 * unitHash(`snow:${i}`, 95);
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
 }

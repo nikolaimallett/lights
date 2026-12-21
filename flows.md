@@ -97,7 +97,7 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
 - **Theme = scene.** A theme is a full landscape (terrain, palette, lighting), not
   a color swap. Themes support palette tweaks.
 - **Scenes are swappable.** The view resolves a scene from `?theme=` — the
-  valley by default, the aquarium on request. The server never knows which
+  aquarium by default, the valley on request. The server never knows which
   one is drawing. Per-theme roadmaps live in [`themes.md`](themes.md).
 - **One light, three channels.** Every entity is the same light shape; what it means
   is carried by three independent channels. **Placement** says which district it lives
@@ -119,14 +119,13 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
 
 ### The environment
 
-The sky follows the clock, the season follows the calendar, and the weather
-follows the season — three motivated shifts, each driven by real data or a
-deliberate, named rule (UI.md: every environmental element is motivated). The
-valley is the open scene, so it carries them: its sky interpolates through the
-day by the wall clock, tinted by the season, and winter brings snow. The
-aquarium is underwater and indoors, so none of these reach it and it draws the
-same tank at every hour. The environment is the view's reading of the wall
-clock; the server stays theme-agnostic and knows nothing of it.
+The sky follows the clock and the season follows the calendar — two motivated
+shifts, each driven by real data or a deliberate, named rule (UI.md: every
+environmental element is motivated). The valley is the open scene, so it
+carries them: its sky interpolates through the day by the wall clock, tinted by
+the season. The aquarium is underwater and indoors, so none of these reach it
+and it draws the same tank at every hour. The environment is the view's reading
+of the wall clock; the server stays theme-agnostic and knows nothing of it.
 
 ### Flows
 

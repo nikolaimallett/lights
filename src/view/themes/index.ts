@@ -57,5 +57,5 @@ export function resolveTheme(params: URLSearchParams): Theme {
   // ?theme=__proto__ resolves to Object.prototype — truthy, but not a theme —
   // and the render loop dies on its first frame. Only own keys count.
   if (id !== null && Object.hasOwn(REGISTRY, id)) return REGISTRY[id];
-  return REGISTRY.valley;
+  return REGISTRY.tank;
 }

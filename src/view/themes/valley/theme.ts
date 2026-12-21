@@ -1,5 +1,5 @@
 // A theme is a full landscape: terrain, palette, lighting (UI.md). This is the
-// default scene — a night valley seen from a ridge. Palette tweaks adjust the
+// valley — a night valley seen from a ridge. Palette tweaks adjust the
 // constants here; the terrain and lighting ride with the theme.
 
 import type { Status } from '../../../shared/model';
@@ -59,7 +59,7 @@ export const SKY_KEYS: readonly SkyStop[] = [
 ];
 
 // The season's tint on the sky — the season follows the calendar (UI.md). A
-// small, named bias: winter reads colder under its snow light, summer a shade
+// small, named bias: winter reads colder, summer a shade
 // warmer. It lays over the hour's sky, so the two shifts compose.
 export const SEASON_TINT: Record<Season, readonly [number, number, number]> = {
   winter: [-5, -2, 10],
