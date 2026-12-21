@@ -21,6 +21,9 @@ export const LOOKS: Record<Status, Look> = {
   up: { rgb: [255, 197, 128], coreAlpha: 1.0, haloAlpha: 0.5, dot: 1.7, glow: 7 },
   pending: { rgb: [255, 197, 128], coreAlpha: 0.55, haloAlpha: 0.16, dot: 1.3, glow: 5 },
   maintenance: { rgb: [255, 205, 150], coreAlpha: 0.85, haloAlpha: 0.3, dot: 1.4, glow: 5.5 },
+  // Lit but unwell: on and warm-ish, yet a shade off and its glow pulled in —
+  // the valley's reading of a light that runs but fails.
+  degraded: { rgb: [242, 204, 132], coreAlpha: 0.7, haloAlpha: 0.24, dot: 1.5, glow: 5.5 },
   down: { rgb: [158, 176, 208], coreAlpha: 0.9, haloAlpha: 0.2, dot: 1.5, glow: 4.5 },
   unknown: { rgb: [185, 180, 165], coreAlpha: 0.35, haloAlpha: 0.05, dot: 1.1, glow: 3.5 },
 };

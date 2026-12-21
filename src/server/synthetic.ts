@@ -84,12 +84,15 @@ const BOOT: readonly (readonly [Status, number])[] = [
 ];
 
 // Per-tick transition probabilities, tuned for a calm scene: a handful of
-// transitions a minute across the whole estate, not a flickering wall.
+// transitions a minute across the whole estate, not a flickering wall. The
+// synthetic estate never degrades — a running-but-failing light is Beszel's
+// unhealthy container — so its rates are empty and the walk is untouched.
 const RATES: Record<Status, Partial<Record<Status, number>>> = {
   up: { down: 0.0004, maintenance: 0.0002 },
   pending: { up: 0.06, down: 0.01 },
   down: { up: 0.02 },
   maintenance: { up: 0.008 },
+  degraded: {},
   unknown: { up: 0.01 },
 };
 

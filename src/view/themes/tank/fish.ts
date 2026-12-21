@@ -24,6 +24,10 @@ const FRY_PACE = 0.4;
 const REST_PACE = 0.18;
 const VEILED_PACE = 0.35;
 const FRY_SCALE = 0.6;
+// How far a sick fish is held off upright, rad — between an upright swim (0)
+// and a belly-up death (π): still swimming, but lit-but-unwell reads in the
+// hold rather than in the pace (which is the trend channel's).
+const SICK_DROOP = 0.55;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -78,7 +82,7 @@ export function individualFor(entity: Entity): Individual {
   };
 }
 
-export type Posture = 'swim' | 'fry' | 'rest' | 'dead' | 'veiled';
+export type Posture = 'swim' | 'fry' | 'rest' | 'sick' | 'dead' | 'veiled';
 
 export function postureFor(status: Status): Posture {
   switch (status) {
@@ -88,6 +92,8 @@ export function postureFor(status: Status): Posture {
       return 'fry';
     case 'maintenance':
       return 'rest';
+    case 'degraded':
+      return 'sick';
     case 'down':
       return 'dead';
     case 'unknown':
@@ -158,6 +164,10 @@ function anchorFor(posture: Posture, x: number, y: number, h: number) {
 function steadySpeed(entity: Entity, ind: Individual, posture: Posture): number {
   switch (posture) {
     case 'swim':
+      return swimSpeed(entity, ind);
+    case 'sick':
+      // A sick fish keeps its species' pace — the droop carries the status,
+      // the pace stays the trend channel's.
       return swimSpeed(entity, ind);
     case 'fry':
       return ind.species.pace * FRY_PACE;
@@ -238,6 +248,20 @@ function postureFrame(
         x: home.x + s.dx,
         y: home.y + s.dy,
         roll: 0,
+        scale: ind.scale,
+        alpha: 1,
+        speed: swimSpeed(entity, ind),
+        veil: 0,
+        facing: s.facing,
+      };
+    case 'sick':
+      // A sick fish still swims and still rides its school — it is running —
+      // but it is held at a droop, the posture channel's reading of lit-but-
+      // unwell. The dead leave the school for the gravel; the sick do not.
+      return {
+        x: home.x + s.dx,
+        y: home.y + s.dy,
+        roll: SICK_DROOP,
         scale: ind.scale,
         alpha: 1,
         speed: swimSpeed(entity, ind),

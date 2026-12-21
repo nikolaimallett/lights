@@ -36,8 +36,8 @@ export function warmthFor(entity: Entity): number {
 
 // A lit light's color temperature is a property of the fixture, picked
 // deterministically from its id so the estate has texture instead of one bulb
-// repeated. Only lit statuses carry it — an ember or a faint light already
-// reads its own story. -1 means "no warm tone".
+// repeated. Only the lit statuses that read well carry it — an ember, a faint
+// light, or a sick one already reads its own story. -1 means "no warm tone".
 const WARM_SALT = 11;
 
 function toneIndexFor(entity: Entity, status: Status): number {

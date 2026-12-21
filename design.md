@@ -69,7 +69,8 @@ The smallest thing that gets a light.
 | `name` | Human-readable label. |
 | `kind` | `host` / `service` / `endpoint` / `query`. Metadata, not a visual channel — hosts and services get the same light. |
 | `probe` | How the entity is monitored — `ping` / `http` / `tcp` / `dns`. Optional; the aquarium reads it as fish species, the valley ignores it. |
-| `status` | `up` / `down` / `pending` / `maintenance` / `unknown`. |
+| `tags` | Tags carried from the source, as plain strings. A shared tag means "related" to a scene that groups by it (flows.md 0.3.0); optional, and off the canvas when absent. |
+| `status` | `up` / `down` / `pending` / `maintenance` / `degraded` / `unknown`. A `degraded` light is lit but unwell — running, yet the source reports it failing. |
 | `metrics` | Optional key/value (latency, cpu, …). |
 | `placement` | Scene-specific position. Computed client-side, deterministically from the entity id, and tied to the theme — the server stays theme-agnostic. Not stored by the user. |
 
@@ -126,9 +127,13 @@ for history). Each query result becomes an entity/state.
 ### Beszel — PocketBase REST
 
 Authenticate with a PocketBase user token — issued out-of-band from the
-account's email and password — then read the `systems` and `system_stats`
-collections. Each system becomes an entity. Note the agent's universal token
-is not one: it authenticates agents and reads empty everywhere else.
+account's email and password — then read the `systems`, `system_stats`, and
+`containers` collections. Each system becomes an entity, and each container
+becomes one too: a service tagged with the stack it belongs to (a best-effort
+name prefix — Beszel exposes no stack) and the host it runs on. A container
+whose healthcheck fails reads as `degraded` — lit but unwell. Note the agent's
+universal token is not one: it authenticates agents and reads empty everywhere
+else.
 
 > Beszel's API structure can change between minor releases; lights is pinned
 > to 0.21.x, the latest stable when 0.3.0 landed — re-check on upgrade.

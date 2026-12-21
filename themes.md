@@ -29,6 +29,9 @@ No open ideas yet.
 The default scene: a dim tank seen from the front; fish carry the estate.
 Species read the monitor type (`probe`), coloration is the individual's and
 means nothing, swim speed is the trend channel, posture is the status channel.
+Schools gather by relation — fish sharing a tag swim together (flows.md
+0.3.0), while the untagged hold to district and species; a light that is lit
+but unwell swims on, held at a sick droop rather than settling to the gravel.
 It is underwater and indoors, so the environment — the clock and the season —
 does not reach it; it draws the same tank at every hour.
 

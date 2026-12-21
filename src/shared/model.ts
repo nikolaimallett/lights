@@ -15,7 +15,10 @@ export interface Source {
   queries?: string[];
 }
 
-export type Status = 'up' | 'down' | 'pending' | 'maintenance' | 'unknown';
+// A light that is lit but unwell: running, yet the source reports it failing
+// — a Docker container whose healthcheck fails. It reads between up and down:
+// alive, but not alright (design.md §World model).
+export type Status = 'up' | 'down' | 'pending' | 'maintenance' | 'degraded' | 'unknown';
 
 export type Kind = 'host' | 'service' | 'endpoint' | 'query';
 

@@ -18,6 +18,22 @@ export interface BeszelSystem {
   status: string;
 }
 
+// The slice of a Beszel container record lights reads. `status` is Docker's
+// own, human-readable ("Up 6 days", "Exited (1) …"); `health` is the
+// healthcheck reading: 0 none, 1 starting, 2 healthy, 3 unhealthy. The cpu and
+// memory ride along as metrics — note a container's memory is an absolute,
+// while a system's memory is a percentage.
+export interface BeszelContainer {
+  id: string;
+  name: string;
+  status: string;
+  health: number;
+  /** The id of the system this container runs on. */
+  system: string;
+  cpu: number;
+  memory: number;
+}
+
 // The slice of a system_stats record lights reads — Beszel's ultra-compact
 // stats keys, and only the flat numbers a light can carry. Bandwidth and the
 // rest stay in the hub.
@@ -93,6 +109,59 @@ export function systemToEntity(
     kind: 'host',
     status: STATUS_BY_BESZEL[system.status] ?? 'unknown',
     metrics: statsToMetrics(stats),
+  };
+}
+
+// The compose stack is the name prefix before the first dash or underscore —
+// a best effort, not a field Beszel exposes. Multi-word projects mis-split
+// (paperless-ngx reads as "paperless"), and that is accepted; a name with no
+// separator carries no stack.
+export function stackOf(name: string): string | undefined {
+  const match = name.match(/^([A-Za-z0-9]+)[_-]/);
+  return match ? match[1] : undefined;
+}
+
+// A container's healthcheck reading: Beszel answers 3 when the check fails.
+const HEALTH_UNHEALTHY = 3;
+
+/** Map a container's Docker status and healthcheck to a lights status. A
+ *  running container whose healthcheck fails reads as degraded — lit but unwell
+ *  — rather than up; everything else reads off the lifecycle word. */
+export function containerStatus(container: BeszelContainer): Status {
+  const status = container.status.toLowerCase();
+  if (status.startsWith('up')) {
+    return container.health === HEALTH_UNHEALTHY ? 'degraded' : 'up';
+  }
+  if (status.startsWith('exited') || status.startsWith('dead')) return 'down';
+  if (status.startsWith('created')) return 'pending';
+  if (status.startsWith('paused')) return 'maintenance';
+  return 'unknown';
+}
+
+/** Map one Beszel container — and its host's name, when the systems list can
+ *  resolve it — to an entity. A container is a service. Its tags carry the
+ *  relations a school reads: the stack it belongs to (best effort) and the host
+ *  it runs on, the stack leading so the finer relation groups the school. */
+export function containerToEntity(
+  sourceId: string,
+  container: BeszelContainer,
+  hostName?: string,
+): Entity {
+  const tags: string[] = [];
+  const stack = stackOf(container.name);
+  if (stack) tags.push(`stack=${stack}`);
+  if (hostName) tags.push(`host=${hostName}`);
+  const metrics: Record<string, number> = {};
+  if (typeof container.cpu === 'number') metrics.cpu = container.cpu;
+  if (typeof container.memory === 'number') metrics.memory = container.memory;
+  return {
+    id: `${sourceId}:${container.id}`,
+    source: sourceId,
+    name: container.name,
+    kind: 'service',
+    tags: tags.length > 0 ? tags : undefined,
+    status: containerStatus(container),
+    metrics: Object.keys(metrics).length > 0 ? metrics : undefined,
   };
 }
 
@@ -212,7 +281,24 @@ export function beszelAdapter(source: Source, token: string): Adapter {
         `lights: beszel "${source.id}" cannot read system stats: ${reasonOf(error)} — lights carry status only`,
       );
     }
-    entities = systems.map((system) => systemToEntity(source.id, system, stats.get(system.id)));
+    // Containers read alongside the systems. A hub that cannot answer the
+    // containers list still lights its hosts, so this failure is logged and
+    // carried, not fatal.
+    let containers: BeszelContainer[] = [];
+    try {
+      containers = (await listAll(base, 'containers', '', token)) as BeszelContainer[];
+    } catch (error) {
+      console.error(
+        `lights: beszel "${source.id}" cannot read the containers list: ${reasonOf(error)} — lights carry the hosts only`,
+      );
+    }
+    const hostNames = new Map(systems.map((system) => [system.id, system.name]));
+    entities = [
+      ...systems.map((system) => systemToEntity(source.id, system, stats.get(system.id))),
+      ...containers.map((container) =>
+        containerToEntity(source.id, container, hostNames.get(container.system)),
+      ),
+    ];
   }
 
   return {
