@@ -242,8 +242,10 @@ function swimmerFor(entity: Entity, ind: Individual, speed: number, now: number)
     // enough hysteresis that a near-still fish doesn't flicker.
     const dir = Math.cos(s.heading);
     if (dir * s.facing < -0.25) s.facing = dir >= 0 ? 1 : -1;
-    // The tail beats at a rate the pace sets.
-    s.beat += dt * Math.PI * 2 * clamp((0.9 * speed) / ind.species.length, 1.1, 5);
+    // The tail beats at a rate the pace sets — body-lengths per second, so a
+    // big slow fish still beats rather than freezing; the floor keeps the
+    // slowest postures (rest, veiled) alive.
+    s.beat += dt * Math.PI * 2 * clamp((1.4 * speed) / ind.species.length, 0.7, 5);
   }
   return s;
 }

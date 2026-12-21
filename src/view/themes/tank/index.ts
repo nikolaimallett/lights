@@ -8,8 +8,8 @@ import { updateSchools } from './schooling';
 import type { Placed, Theme } from '..';
 
 // How close the pointer must come to a fish to name it, px — a fish's body,
-// not its wake.
-const HIT_RADIUS = 16;
+// not its wake; sized for the largest species, nearest fish wins the overlap.
+const HIT_RADIUS = 20;
 
 // Placement also refreshes the school registry the motion reads, so a school
 // is known before its fish are drawn; the placement itself is unchanged.

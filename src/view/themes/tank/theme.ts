@@ -40,10 +40,10 @@ export const SPECIES: Record<Probe, Species> = {
   ping: {
     probe: 'ping',
     name: 'guppy',
-    length: 10,
+    length: 17,
     height: 0.38,
     flow: 0.45,
-    pace: 44,
+    pace: 26,
     depth: { center: 0.58, spread: 0.14 }, // mid-water
     tones: [
       [110, 208, 190], // sea green
@@ -56,10 +56,10 @@ export const SPECIES: Record<Probe, Species> = {
   http: {
     probe: 'http',
     name: 'betta',
-    length: 15,
+    length: 26,
     height: 0.52,
     flow: 1,
-    pace: 20,
+    pace: 15,
     depth: { center: 0.4, spread: 0.13 },
     tones: [
       [226, 122, 108], // coral
@@ -72,10 +72,10 @@ export const SPECIES: Record<Probe, Species> = {
   tcp: {
     probe: 'tcp',
     name: 'cichlid',
-    length: 13,
+    length: 23,
     height: 0.56,
     flow: 0.6,
-    pace: 27,
+    pace: 19,
     depth: { center: 0.72, spread: 0.13 },
     tones: [
       [196, 176, 108], // gold olive
@@ -88,10 +88,10 @@ export const SPECIES: Record<Probe, Species> = {
   dns: {
     probe: 'dns',
     name: 'angelfish',
-    length: 12,
+    length: 21,
     height: 0.86,
     flow: 0.55,
-    pace: 15,
+    pace: 14,
     depth: { center: 0.26, spread: 0.13 }, // higher in the column
     tones: [
       [208, 214, 220], // silver
