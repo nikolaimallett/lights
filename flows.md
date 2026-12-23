@@ -86,16 +86,16 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 
 ### 0.4.0 — Sharing it
 
-lights stays LAN-only with no auth until this lands:
+lights was LAN-only with no auth until this landed:
 
-- [ ] An opt-in auth gate — configured by environment, enforced on every
+- [x] An opt-in auth gate — configured by environment, enforced on every
       route when set; unset keeps the LAN-only behavior.
-- [ ] An OIDC sign-in flow (authorization code + PKCE) against any
+- [x] An OIDC sign-in flow (authorization code + PKCE) against any
       OIDC-compliant provider, with in-memory sessions carried by an HttpOnly
       cookie the SSE stream inherits.
-- [ ] A quiet 401 on `/stream` when the session is gone — the wall's gentle
+- [x] A quiet 401 on `/stream` when the session is gone — the wall's gentle
       reload re-signs-in through the provider.
-- [ ] design.md §Auth rewritten; README's exposure warning updated.
+- [x] design.md §Auth rewritten; README's exposure warning updated.
 
 ### 0.5.0 — Roads and traffic
 

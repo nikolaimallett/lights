@@ -160,14 +160,36 @@ across machines.
 
 ## Auth
 
-0.1.0 is **LAN-only with no auth**. The view is read-only and shows nothing but status,
-so there's nothing sensitive to protect on a trusted network.
+lights is **LAN-only with no auth** by default: the view is read-only and
+shows nothing but status, so there's nothing sensitive to protect on a trusted
+network. The server still holds source credentials (see
+[Credentials](#credentials)), so an unconfigured server should not be exposed
+beyond the LAN.
 
-- The server still holds source credentials (see [Credentials](#credentials)), so it
-  should not be exposed beyond the LAN.
-- There's one obvious place to slot a token middleware later, if that changes.
-- **0.4.0+:** an SSO flow for people who self-host lights and expose it beyond their
-  LAN.
+**0.4.0 — Sharing it.** An SSO flow, opt-in by environment, for people who
+self-host lights and expose it beyond their LAN: set `LIGHTS_OIDC_ISSUER` and
+lights becomes an OIDC relying party.
+
+- **Configuration** is the environment, like credentials: `LIGHTS_OIDC_ISSUER`
+  turns auth on, `LIGHTS_OIDC_CLIENT_ID` says who lights is,
+  `LIGHTS_OIDC_CLIENT_SECRET` is optional (absent, lights is a PKCE-only
+  public client), `LIGHTS_PUBLIC_URL` is the base the redirect URI is built
+  from, and `LIGHTS_SESSION_HOURS` sets session lifetime (default 168).
+  Half-set or unreadable stops the server plainly — the same habit as a
+  missing credential.
+- **The flow** is authorization code + PKCE against any OIDC-compliant
+  provider (Authentik, Keycloak, Auth0, …). `/login` starts it,
+  `/login/callback` finishes, `/logout` ends the session. The id_token is
+  verified against the provider's keys (RS256, ES256) with `node:crypto` — no
+  dependencies.
+- **Sessions** are in memory: a restart signs everyone out, and the wall's
+  gentle reload re-signs-in through the provider. The cookie is HttpOnly,
+  SameSite=Lax, and rides the SSE stream automatically — EventSource sends it,
+  so the view needs no change.
+- **The gate** answers every route when auth is on: a missing session redirects
+  to `/login?next=…` — so a wall display comes back to its own theme and kiosk
+  params — and the stream gets a quiet 401 instead, because EventSource cannot
+  show a login page.
 
 ## Configuration
 
@@ -220,5 +242,5 @@ Exact payload fields are an implementation detail.
 
 The original open list is settled and folded in above: transport is SSE,
 Prometheus is queried directly, Beszel is pinned to 0.21.x, auth is LAN-only
-for 0.1.0 (SSO in 0.4.0+), and the light encoding is recorded in
+with opt-in SSO from 0.4.0, and the light encoding is recorded in
 [`UI.md`](UI.md) §6 and [`flows.md`](flows.md).
