@@ -72,8 +72,6 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 - [x] Beszel adapter.
 - [x] File-first source config (and a settings UI later).
 - [x] Short ring-buffer history for subtle trends.
-- [ ] Roads and traffic from real data — ideally a network-tap source whose
-      observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
 - [x] Weather / season / time-of-day shifts (motivated).
 - [x] The world model grows `tags` (from Uptime Kuma monitor tags), so the
       aquarium's schools can follow tagged groups — "related" would mean a
@@ -90,7 +88,20 @@ Post-0.1.0 tuning of how the landscape reads. None of these block 0.1.0.
 
 lights stays LAN-only with no auth until this lands:
 
-- [ ] An SSO flow for people who self-host lights and expose it beyond their LAN.
+- [ ] An opt-in auth gate — configured by environment, enforced on every
+      route when set; unset keeps the LAN-only behavior.
+- [ ] An OIDC sign-in flow (authorization code + PKCE) against any
+      OIDC-compliant provider, with in-memory sessions carried by an HttpOnly
+      cookie the SSE stream inherits.
+- [ ] A quiet 401 on `/stream` when the session is gone — the wall's gentle
+      reload re-signs-in through the provider.
+- [ ] design.md §Auth rewritten; README's exposure warning updated.
+
+### 0.5.0 — Roads and traffic
+
+- [ ] Roads and traffic from real data — ideally a network-tap source whose
+      observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
+      Carried over from 0.3.0; themes.md ties the roads to the skyline scene.
 
 ## How the UI works
 

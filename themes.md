@@ -71,5 +71,5 @@ rendering, hue carries trend.
 ### The skyline
 
 A night city skyline; windows carry the estate. Boroughs read the district,
-brightness carries status, hue carries trend. The natural home for 0.3.0's roads
+brightness carries status, hue carries trend. The natural home for 0.5.0's roads
 and traffic.

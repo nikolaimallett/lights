@@ -138,11 +138,12 @@ else.
 > Beszel's API structure can change between minor releases; lights is pinned
 > to 0.21.x, the latest stable when 0.3.0 landed — re-check on upgrade.
 
-### Network tap — 0.3.0+
+### Network tap — 0.5.0
 
 Roads and traffic are real data, and the ideal source is a network tap:
 observed traffic types — broadcast, TCP, UDP — map to kinds of traffic on the
-roads. Deferred past 0.1.0; 0.1.0 is lights and terrain only.
+roads. Deferred from 0.3.0 — the roads wait for a scene that wants them
+(themes.md: the skyline).
 
 ## Credentials
 
