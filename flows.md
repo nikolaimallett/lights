@@ -93,8 +93,8 @@ lights was LAN-only with no auth until this landed:
 - [x] An OIDC sign-in flow (authorization code + PKCE) against any
       OIDC-compliant provider, with in-memory sessions carried by an HttpOnly
       cookie the SSE stream inherits.
-- [x] A quiet 401 on `/stream` when the session is gone — the wall's gentle
-      reload re-signs-in through the provider.
+- [x] A quiet 401 on `/stream` when the session is gone — the view reloads the
+      wall at once, and the provider signs it back in.
 - [x] design.md §Auth rewritten; README's exposure warning updated.
 
 ### 0.5.0 — Roads and traffic

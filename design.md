@@ -176,16 +176,24 @@ lights becomes an OIDC relying party.
   public client), `LIGHTS_PUBLIC_URL` is the base the redirect URI is built
   from, and `LIGHTS_SESSION_HOURS` sets session lifetime (default 168).
   Half-set or unreadable stops the server plainly — the same habit as a
-  missing credential.
+  missing credential. Behind a reverse proxy, `LIGHTS_PUBLIC_URL` is the URL
+  the browser sees: the session cookie carries `Secure` when that URL is
+  https, so set it whenever TLS ends at the proxy — and a path prefix only
+  works if the proxy strips it before the request reaches lights.
 - **The flow** is authorization code + PKCE against any OIDC-compliant
   provider (Authentik, Keycloak, Auth0, …). `/login` starts it,
   `/login/callback` finishes, `/logout` ends the session. The id_token is
   verified against the provider's keys (RS256, ES256) with `node:crypto` — no
-  dependencies.
-- **Sessions** are in memory: a restart signs everyone out, and the wall's
-  gentle reload re-signs-in through the provider. The cookie is HttpOnly,
-  SameSite=Lax, and rides the SSE stream automatically — EventSource sends it,
-  so the view needs no change.
+  dependencies. The request asks for the `openid` scope alone; the email and
+  name claims ride along when the provider grants them.
+- **Sessions** are in memory: a restart signs everyone out, and a dead session
+  re-signs-in through the provider. The cookie is HttpOnly, SameSite=Lax, and
+  rides the SSE stream automatically — EventSource sends it, so the view needs
+  no change to stay signed in. A session that dies mid-flight gets the quiet
+  401 on the stream, which fails the EventSource for good (a non-200 answer
+  ends the stream; the HTML spec allows no reconnect) — so the view reloads
+  the wall at once and the gate signs it back in. A browser that will not keep
+  the cookie earns one reload per tab, not a loop.
 - **The gate** answers every route when auth is on: a missing session redirects
   to `/login?next=…` — so a wall display comes back to its own theme and kiosk
   params — and the stream gets a quiet 401 instead, because EventSource cannot

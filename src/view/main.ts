@@ -103,12 +103,26 @@ function fit() {
 }
 
 const stream = new EventSource('/stream');
+// A dead session fails the stream for good: a non-200 answer ends an
+// EventSource and the browser never reconnects (HTML spec). Reload so the
+// gate signs the wall back in and onto its own URL again (design.md §Auth).
+// The marker keeps a browser that will not keep the cookie from looping
+// through the dance forever; the first snapshot clears it, so the next dead
+// session still earns its reload.
+const RELOGIN = 'lights:relogin';
 stream.addEventListener('snapshot', (event) => {
   world.applySnapshot(JSON.parse((event as MessageEvent<string>).data));
+  sessionStorage.removeItem(RELOGIN);
 });
 stream.addEventListener('transition', (event) => {
   const applied = world.applyEvent(JSON.parse((event as MessageEvent<string>).data) as Event);
   if (applied) registerAnimation(applied);
+});
+stream.addEventListener('error', () => {
+  if (stream.readyState !== EventSource.CLOSED) return;
+  if (sessionStorage.getItem(RELOGIN) !== null) return;
+  sessionStorage.setItem(RELOGIN, '1');
+  location.reload();
 });
 
 window.addEventListener('resize', fit);
