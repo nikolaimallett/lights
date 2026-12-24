@@ -279,7 +279,8 @@ describe('the dance', () => {
     expect((await completeLogin(auth, state)).statusCode).toBe(302);
     const again = await completeLogin(auth, state);
     expect(again.statusCode).toBe(401);
-    expect(again.body).toContain('unknown or expired');
+    // The browser gets a plain refusal; the reason rides the log alone.
+    expect(again.body).toBe('sign-in failed: see the server log');
   });
 
   it('lets an attempt expire', async () => {
@@ -309,6 +310,20 @@ describe('the dance', () => {
     const evil = await beginLogin(auth, '/login?next=%2F%2Fevil.example.test');
     stubTokenAndKeys(evil.nonce);
     expect((await completeLogin(auth, evil.state)).headers.Location).toBe('/');
+  });
+
+  it('refuses a next that hides a bounce in control characters', async () => {
+    const auth = await createAuth(BASE, ENDPOINTS);
+
+    // A browser strips tabs and newlines from a URL before parsing it, so
+    // "/<tab>/evil.example.test" would read as "//evil.example.test" — and a
+    // CRLF pair would ride into the response as a second header. Both are
+    // refused outright, whatever the prefix looks like.
+    for (const next of ['/\t/evil.example.test', '/\r\nX-Evil: 1', '/\n/evil.example.test']) {
+      const attempt = await beginLogin(auth, `/login?next=${encodeURIComponent(next)}`);
+      stubTokenAndKeys(attempt.nonce);
+      expect((await completeLogin(auth, attempt.state)).headers.Location).toBe('/');
+    }
   });
 
   it('logs out: the session goes, and the cookie goes with it', async () => {

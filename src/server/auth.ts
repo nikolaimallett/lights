@@ -247,20 +247,24 @@ export async function createAuth(config: AuthConfig, endpoints?: OidcEndpoints):
   return { handle, admit };
 }
 
-/** A sign-in that could not be completed: the reason goes to the log and,
- *  on the operator's own server, back to the browser. */
+/** A sign-in that could not be completed: the reason goes to the log, and the
+ *  browser gets a plain refusal — a reason can carry the provider's own words
+ *  (a response body, a claim value), and those do not belong in a response. */
 function fail(req: IncomingMessage, res: ServerResponse, reason: string): void {
   console.error(`lights: sign-in failed — ${reason}`);
   res.writeHead(401, { 'Content-Type': 'text/plain' });
-  res.end(req.method === 'GET' ? `sign-in failed: ${reason}` : undefined);
+  res.end(req.method === 'GET' ? 'sign-in failed: see the server log' : undefined);
 }
 
-/** Where the browser came from — only ever a same-origin path, so a crafted
- *  ?next= cannot bounce the browser elsewhere. */
+/** Where the browser came from — only ever a same-origin path of printable
+ *  characters, so a crafted ?next= cannot bounce the browser elsewhere. A
+ *  browser strips tabs and newlines from a URL before parsing it, and Node
+ *  carries a tab in a Location header, so "/<tab>/evil.test" would read as
+ *  the protocol-relative "//evil.test" — control characters are refused
+ *  outright, before the prefix checks (design.md §Auth). */
 function safeNext(raw: string | null): string {
-  if (raw === null || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) {
-    return '/';
-  }
+  if (raw === null || !/^\/[\x20-\x7e]*$/.test(raw)) return '/';
+  if (raw.startsWith('//') || raw.startsWith('/\\')) return '/';
   return raw;
 }
 
