@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Event, Source } from '../shared/model';
 import { loadSources, resolveCredential } from './config';
+import { createAuth, readAuthConfig, type Auth, type AuthConfig } from './auth';
 import { createWorld, type Adapter, type World } from './ingest';
 import { beszelAdapter } from './beszel';
 import { kumaAdapter } from './kuma';
@@ -135,6 +136,30 @@ function mustBuildWorld(): { world: World; scene: string } {
 
 const { world, scene } = mustBuildWorld();
 
+// Auth is opt-in: LIGHTS_OIDC_ISSUER turns it on (design.md §Auth). Unset,
+// lights stays LAN-only with no auth, as it always has been. A half-set or
+// unread provider stops the server plainly, the same habit as above.
+let authConfig: AuthConfig | null;
+try {
+  authConfig = readAuthConfig(process.env, PORT);
+} catch (error) {
+  console.error(`lights: ${error instanceof Error ? error.message : String(error)}`);
+  process.exit(1);
+}
+
+/** A provider lights cannot read at startup stops it plainly, the same
+ *  habit as a missing credential. */
+async function mustCreateAuth(config: AuthConfig): Promise<Auth> {
+  try {
+    return await createAuth(config);
+  } catch (error) {
+    console.error(`lights: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  }
+}
+
+const auth: Auth | null = authConfig === null ? null : await mustCreateAuth(authConfig);
+
 const clients = new Set<ServerResponse>();
 
 function snapshotFrame() {
@@ -177,6 +202,13 @@ const server = createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { 'Content-Type': 'text/plain' }).end('method not allowed');
     return;
+  }
+
+  if (auth !== null) {
+    // The dance and its exit stay open; everything else answers a session
+    // (design.md §Auth).
+    if (await auth.handle(req, res, path)) return;
+    if (!auth.admit(req, res)) return;
   }
 
   if (path === '/stream') {
@@ -231,4 +263,7 @@ setInterval(broadcastSnapshot, SNAPSHOT_MS);
 
 server.listen(PORT, () => {
   console.log(`lights listening on http://localhost:${PORT} (${scene})`);
+  if (auth === null) {
+    console.log('lights: no SSO configured — LAN-only, no auth (design.md §Auth)');
+  }
 });

@@ -18,5 +18,7 @@ LIGHTS_BESZEL_TOKEN='open-rules' npm run dev
 
 'open-rules' is a placeholder, not a secret — lights merely refuses a source
 that names none. The view lands at http://localhost:3000; the aquarium is the
-default scene and `?theme=valley` draws the night valley. The server is
-LAN-only and holds source credentials — do not expose it beyond the LAN.
+default scene and `?theme=valley` draws the night valley. The server holds
+source credentials. Unconfigured, it is LAN-only with no auth — do not expose
+it beyond the LAN. lights can be shared beyond it, though: an opt-in SSO gate
+(design.md §Auth) turns on with `LIGHTS_OIDC_ISSUER`.

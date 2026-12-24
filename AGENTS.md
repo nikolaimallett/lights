@@ -95,7 +95,7 @@ and leave the rest alone.
 
 - `design.md` — architecture decisions: stack, world model, ingestion,
   credentials, storage, streaming API.
-- `flows.md` — milestones (0.1.0 → 0.4.0) and how the UI works; check items off as
+- `flows.md` — milestones (0.1.0 → 0.5.0) and how the UI works; check items off as
   they land.
 - `themes.md` — what each scene is and its roadmap; read before changing a
   theme.
