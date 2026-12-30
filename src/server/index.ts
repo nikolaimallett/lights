@@ -94,13 +94,13 @@ function buildAdapter(source: Source): Adapter {
     if (!source.url) {
       throw new Error(`source "${source.id}" is beszel but has no url`);
     }
-    if (!source.credentials) {
-      throw new Error(
-        `source "${source.id}" is beszel but has no credentials — ` +
-          `add credentials = "..." and export the token it names`,
-      );
-    }
-    return beszelAdapter(source, resolveCredential(source.credentials));
+    // A beszel source with no credentials reads its hub anonymously — a hub
+    // with open API rules serves the collections to anyone (design.md
+    // §Credentials). Only a reference that is declared must resolve.
+    return beszelAdapter(
+      source,
+      source.credentials ? resolveCredential(source.credentials) : undefined,
+    );
   }
   throw new Error(`no adapter for source type "${source.type}" yet`);
 }
