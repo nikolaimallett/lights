@@ -47,7 +47,7 @@ function setKiosk(on: boolean) {
 }
 
 /** Whether the wall is looking — the view lets the detail retreat when it
- *  is (flows.md: kiosk mode has no chrome and no interaction). */
+ *  is (kiosk mode has no chrome and no interaction). */
 export function isKiosk(): boolean {
   return kiosk;
 }

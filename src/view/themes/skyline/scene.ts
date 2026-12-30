@@ -1,6 +1,6 @@
 // The landscape: the sky, the city's masses, and the street. Every element
 // here is the scene itself — a night city seen from across the water — not
-// decoration (UI.md). The sky follows the clock and the season follows the
+// decoration. The sky follows the clock and the season follows the
 // calendar, the way the valley's does: every environmental element is
 // motivated, never atmosphere for its own sake.
 

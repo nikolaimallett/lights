@@ -1,7 +1,7 @@
 // A night city seen from across the water. The sky follows the clock and the
 // season follows the calendar — the environment is the view's reading of the
-// wall clock, and the server stays theme-agnostic and knows nothing of it
-// (UI.md). The roads below carry the traffic a tap observed; the density is
+// wall clock, and the server stays theme-agnostic and knows nothing of it.
+// The roads below carry the traffic a tap observed; the density is
 // the data's, their motion the scene's.
 
 import type { Entity } from '../../../shared/model';

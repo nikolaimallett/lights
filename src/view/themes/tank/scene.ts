@@ -1,5 +1,5 @@
 // The aquarium: water, light, gravel, and flora. Every element here is the
-// scene itself — a dim tank seen from the front — not decoration (UI.md).
+// scene itself — a dim tank seen from the front — not decoration.
 // Caustics and the slow sway of kelp are texture in the shimmer's sense:
 // part of how the scene is drawn, carrying no state and asking nothing of
 // the estate.

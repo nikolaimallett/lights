@@ -1,6 +1,6 @@
 // The city's masses: the buildings the scene draws and the placement lands the
 // estate's windows on. The skyline is deterministic from a fixed seed — never
-// a grid, never by hand — so a frame reads the same city every time (UI.md).
+// a grid, never by hand — so a frame reads the same city every time.
 
 import { unitHash } from '../../hash';
 

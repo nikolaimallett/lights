@@ -1,8 +1,8 @@
-// A theme is a full landscape: terrain, lighting, placement, motion (UI.md) —
+// A theme is a full landscape: terrain, lighting, placement, motion —
 // not a palette swap. Scenes register here; the view resolves one from
 // ?theme= and otherwise never knows which it is drawing. The server stays
 // theme-agnostic. Per-theme roadmaps — what each scene wants next — live in
-// themes.md.
+// the project docs.
 
 import type { Entity, Status, Traffic } from '../../shared/model';
 import { skylineTheme } from './skyline';
@@ -16,7 +16,7 @@ export interface Placed {
   y: number;
 }
 
-/** An in-flight transition — the only thing allowed to animate (UI.md). */
+/** An in-flight transition — the only thing allowed to animate. */
 export interface Transition {
   from: Status;
   to: Status;

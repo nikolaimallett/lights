@@ -126,8 +126,7 @@ interface Swimmer {
 const swimmers = new Map<string, Swimmer>();
 
 // Where each fish was last drawn, px. A school travels away from its placed
-// points, so the tank names a fish where it swims, not where it lives
-// (flows.md 0.3.0).
+// points, so the tank names a fish where it swims, not where it lives.
 const drawn = new Map<string, { x: number; y: number }>();
 
 /** Where a fish was last drawn, px — undefined before its first frame. */
@@ -493,7 +492,7 @@ export function drawFish(
 
   let frame = postureFrame(entity, ind, steady, s, x, y, h, now, home, shelter);
   if (anim) {
-    // One-shot motion: the scene blends its own postures, once (UI.md).
+    // One-shot motion: the scene blends its own postures, once.
     const from = postureFrame(entity, ind, postureFor(anim.from), s, x, y, h, now, home, shelter);
     frame = blendFrames(from, frame, easeOutCubic(anim.t));
   }

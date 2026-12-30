@@ -33,4 +33,4 @@ open "http://localhost:3000/?theme=valley"
 
 The server holds source credentials. Unconfigured, it is LAN-only with no
 auth — do not expose it beyond the LAN. lights can be shared beyond it, though:
-an opt-in SSO gate (design.md §Auth) turns on with `LIGHTS_OIDC_ISSUER`.
+an opt-in SSO gate turns on with `LIGHTS_OIDC_ISSUER`.

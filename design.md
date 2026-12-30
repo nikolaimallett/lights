@@ -8,6 +8,12 @@ credentials, configuration, storage, and the streaming API. For milestones and h
 the UI behaves, see [`flows.md`](flows.md). For visual principles, see
 [`UI.md`](UI.md).
 
+The docs are the justification, and they stand alone: code comments explain
+rationale in their own words rather than citing a doc section — a citation
+drifts the moment the docs move — and the user-facing surface never justifies
+itself through text at all. Log lines, the view's canvas, and the README speak
+plainly, without doc pointers.
+
 ---
 
 ## Stack

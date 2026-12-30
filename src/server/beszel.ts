@@ -1,4 +1,4 @@
-// Beszel adapter (design.md §Ingestion): one system becomes one light.
+// Beszel adapter: one system becomes one light.
 // Beszel is a PocketBase app, so lights reads it over plain HTTP — the
 // systems registry for identity and status, the latest system_stats records
 // for metrics. The credential is a PocketBase user token, sent as the raw
@@ -9,7 +9,7 @@ import type { Entity, Source, Status } from '../shared/model';
 import type { Adapter } from './ingest';
 
 // The slice of a Beszel system record lights reads. Beszel's API can drift
-// between minor releases (design.md §Ingestion), so these are deliberately
+// between minor releases, so these are deliberately
 // partial — re-check them against a live instance on upgrade.
 export interface BeszelSystem {
   id: string;
@@ -178,7 +178,7 @@ function reasonOf(reason: unknown): string {
 }
 
 /** Read a JSON body from the hub, said plainly when the hub refuses. A source
- *  with no credential reads the hub anonymously (design.md §Credentials). */
+ *  with no credential reads the hub anonymously. */
 async function getJson(
   baseUrl: string,
   path: string,
@@ -256,8 +256,8 @@ async function latestStats(
 /** The Beszel adapter: a pull adapter that reads the systems registry and the
  *  latest stats on its own schedule. The token is optional — a hub with open
  *  API rules serves the collections to anyone, and lights reads it without a
- *  credential rather than be forced to hold a fake one (design.md
- *  §Credentials). A poll that can't reach the hub keeps the last set; the
+ *  credential rather than be forced to hold a fake one. A poll that can't
+ *  reach the hub keeps the last set; the
  *  world never sees a throw. */
 export function beszelAdapter(source: Source, token?: string): Adapter {
   const url = requireUrl(source);

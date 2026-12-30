@@ -35,7 +35,7 @@ export interface Species {
 // One species per monitor type: a basic ping is a guppy, an http check a
 // betta, a tcp check a cichlid, a dns check an angelfish. Silhouettes stay
 // distinct at a glance; coloration within a species is the fish's own. Depth
-// gradients the column — angelfish ride high, cichlids low (themes.md).
+// gradients the column — angelfish ride high, cichlids low.
 export const SPECIES: Record<Probe, Species> = {
   ping: {
     probe: 'ping',
@@ -103,7 +103,7 @@ export const SPECIES: Record<Probe, Species> = {
   },
 };
 
-// Swim speed is the trend channel (UI.md): degrading pulls a fish below its
+// Swim speed is the trend channel: degrading pulls a fish below its
 // species' typical pace, improving lifts it a little. A living fish never
 // stops and never teleports.
 export const SPEED = {

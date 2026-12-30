@@ -1,4 +1,4 @@
-// The gate and the sign-in dance (design.md §Auth): opt-in by environment,
+// The gate and the sign-in dance: opt-in by environment,
 // enforced on every route when set. Unset, lights stays LAN-only with no
 // auth, as it always has been.
 
@@ -21,7 +21,7 @@ export const SESSION_COOKIE = 'lights_session';
 // short enough that a leaked URL is not a key.
 const LOGIN_TTL_MS = 10 * 60 * 1000;
 
-/** What the environment said about auth (design.md §Auth). */
+/** What the environment said about auth. */
 export interface AuthConfig extends OidcClient {
   issuer: string;
   /** How long a session lives, in hours. */
@@ -261,7 +261,7 @@ function fail(req: IncomingMessage, res: ServerResponse, reason: string): void {
  *  browser strips tabs and newlines from a URL before parsing it, and Node
  *  carries a tab in a Location header, so "/<tab>/evil.test" would read as
  *  the protocol-relative "//evil.test" — control characters are refused
- *  outright, before the prefix checks (design.md §Auth). */
+ *  outright, before the prefix checks. */
 function safeNext(raw: string | null): string {
   if (raw === null || !/^\/[\x20-\x7e]*$/.test(raw)) return '/';
   if (raw.startsWith('//') || raw.startsWith('/\\')) return '/';

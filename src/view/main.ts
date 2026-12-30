@@ -1,5 +1,5 @@
 // The estate, live: a world store fed by the stream, drawn as a scene.
-// Which scene is the theme's business (UI.md); this file stays theme-agnostic.
+// Which scene is the theme's business; this file stays theme-agnostic.
 
 import type { Entity, Event, Status } from '../shared/model';
 import { createWorld } from './world';
@@ -13,12 +13,12 @@ const ctx = canvas?.getContext('2d');
 const world = createWorld();
 const theme = resolveTheme(new URLSearchParams(location.search));
 
-// One-shot motion: only real transitions animate (UI.md). Each in-flight
+// One-shot motion: only real transitions animate. Each in-flight
 // transition is handed to the theme, which renders its own blend, once.
 const ANIM_MS = 900;
 const animations = new Map<string, { from: Status; to: Status; start: number }>();
 
-// The quiet readout (flows.md 0.3.0): what the pointer hovers, what a click
+// The quiet readout: what the pointer hovers, what a click
 // pinned and where. Kiosk mode asks for none of it.
 let pointer: { x: number; y: number } | null = null;
 let hovered: Entity | null = null;
@@ -43,7 +43,7 @@ function activeAnim(entity: Entity, now: number): Transition | null {
 }
 
 // The readout: hover names the light under the pointer, a click pins its
-// readout, and both retreat when not in use — the wall never asks (flows.md).
+// readout, and both retreat when not in use — the wall never asks.
 function drawDetail(ctx: CanvasRenderingContext2D, placed: Placed[], w: number, h: number) {
   if (isKiosk()) {
     hovered = null;
@@ -80,7 +80,7 @@ function draw(now: number) {
 
   theme.drawBackdrop(ctx, w, h, now);
   // The roads read the traffic the world carries, when the scene has roads and
-  // the estate reads any traffic — the density is the data's (flows.md).
+  // the estate reads any traffic — the density is the data's.
   if (world.traffic) theme.drawTraffic?.(ctx, w, h, world.traffic, now);
   const placed = theme.place([...world.entities.values()]);
   for (const { entity, x, y } of placed) {
@@ -108,7 +108,7 @@ function fit() {
 const stream = new EventSource('/stream');
 // A dead session fails the stream for good: a non-200 answer ends an
 // EventSource and the browser never reconnects (HTML spec). Reload so the
-// gate signs the wall back in and onto its own URL again (design.md §Auth).
+// gate signs the wall back in and onto its own URL again.
 // The marker keeps a browser that will not keep the cookie from looping
 // through the dance forever; the first snapshot clears it, so the next dead
 // session still earns its reload.
@@ -134,7 +134,7 @@ requestAnimationFrame(frame);
 initKiosk();
 
 // The readout's hands: the pointer names, a click pins, Esc and a click
-// elsewhere let go. Kiosk mode asks for none of it (flows.md).
+// elsewhere let go. Kiosk mode asks for none of it.
 canvas?.addEventListener('pointermove', (event) => {
   pointer = { x: event.clientX, y: event.clientY };
 });

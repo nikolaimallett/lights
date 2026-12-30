@@ -58,9 +58,12 @@ These cause security failures if violated:
 - Zero runtime dependencies is deliberate: `node:http` on the server, Canvas 2D
   in the view. Don't add frameworks or bundler ceremony. The one exception is a
   protocol client where a source doesn't speak HTTP — the Uptime Kuma adapter
-  uses `socket.io-client` to speak Kuma's Socket.IO (design.md §Ingestion).
-- Comments cite design rationale by pointing at the docs (e.g.
-  `design.md §Credentials`, `UI.md`) — keep that habit.
+  uses `socket.io-client` to speak Kuma's Socket.IO.
+- Comments explain the rationale in their own words — the code and the docs are
+  the justification, and comments must not point at them. A comment that cites
+  a doc section (e.g. `design.md §Credentials`) drifts the moment the docs move,
+  and the user-facing surface never justifies itself through text at all: log
+  lines, the view's canvas, and the README speak plainly, without doc pointers.
 - Architectural invariants worth preserving: the server stays theme-agnostic,
   placement is computed client-side and deterministically from the entity id,
   and only state transitions animate. Rationale lives in `design.md`.

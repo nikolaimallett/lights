@@ -1,5 +1,5 @@
 // How a light looks and moves. Brightness carries status and hue carries
-// trend (UI.md); only real transitions animate.
+// trend; only real transitions animate.
 
 import type { Entity, Status } from '../../../shared/model';
 import { unitHash } from '../../hash';

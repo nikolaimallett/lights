@@ -1,4 +1,4 @@
-// A short ring buffer per entity (design.md §Storage): the last state and
+// A short ring buffer per entity: the last state and
 // metrics, so a light's trend is a fact of its own history rather than a
 // guess. It is in memory, not SQLite — the buffer is short, the estate is
 // small, and nothing outlives the process, so a database would be ceremony.

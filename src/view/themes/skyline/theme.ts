@@ -1,7 +1,7 @@
 // The skyline: a night city seen from across the water. Windows carry the
 // estate — brightness carries status, hue carries trend — and the roads below
 // carry the traffic a tap observed. Palette tweaks adjust the constants here;
-// the scene and its motion ride with the theme (UI.md).
+// the scene and its motion ride with the theme.
 
 import type { Status, TrafficKind } from '../../../shared/model';
 import type { Season } from '../../environment';
@@ -18,7 +18,7 @@ export interface Look {
   glow: number;
 }
 
-// Brightness carries status (UI.md): a lit window is warm; one that goes dark
+// Brightness carries status: a lit window is warm; one that goes dark
 // leaves a cool ember so its place stays findable. The windows are small and
 // rectangular — the estate read as a city, not a valley of round lamps.
 export const LOOKS: Record<Status, Look> = {

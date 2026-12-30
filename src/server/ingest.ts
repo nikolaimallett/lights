@@ -1,4 +1,4 @@
-// One world, fed by adapters (design.md §Ingestion): every source contributes
+// One world, fed by adapters: every source contributes
 // its current entity set, the merged set is diffed against what the world held
 // a moment ago, and transitions come out of one place no matter how many
 // sources there are.

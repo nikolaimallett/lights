@@ -116,7 +116,7 @@ const BASELINE_ALPHA = 0.05;
 // The traffic the estate's tap observes: a baseline count per kind, the way a
 // quiet estate reads. The counts breathe around these — busier and quieter,
 // with the occasional surge — drawn from the estate's own seed, so the roads
-// are as reproducible as the lights (design.md §Network tap).
+// are as reproducible as the lights.
 const TRAFFIC_BASE: readonly (readonly [TrafficKind, number])[] = [
   ['broadcast', 5],
   ['tcp', 26],

@@ -1,5 +1,5 @@
 // How a window looks and moves. Brightness carries status and hue carries
-// trend (UI.md); only real transitions animate. The windows are the estate read
+// trend; only real transitions animate. The windows are the estate read
 // as a city — small lit rectangles on the dark masses — so a light that goes
 // out leaves a cool ember its place stays findable (the ember rule).
 

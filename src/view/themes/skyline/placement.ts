@@ -2,7 +2,7 @@
 // read, reinterpreted as the city — each source is a borough; the district
 // rule places its lights horizontally, and the skyline lands each one on the
 // building at that x, within the building's height. Deterministic from the
-// entity id, so a window keeps its place across reloads (UI.md).
+// entity id, so a window keeps its place across reloads.
 
 import type { Entity } from '../../../shared/model';
 import { unitHash } from '../../hash';

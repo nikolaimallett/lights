@@ -1,8 +1,8 @@
 // The roads' traffic: the kinds of vehicle a tap's observed traffic reads as.
 // The density is the data's — the count of each kind sets how many of its
 // vehicles are on the road — and their motion is the scene's medium, the way
-// the aquarium's swim is: the road is alive, but what it carries is real (UI.md,
-// flows.md: roads and traffic are real data).
+// the aquarium's swim is: the road is alive, but what it carries is real —
+// roads and traffic are real data.
 
 import type { Traffic, TrafficKind } from '../../../shared/model';
 import { unitHash } from '../../hash';
