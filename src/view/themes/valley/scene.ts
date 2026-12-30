@@ -1,5 +1,5 @@
 // The landscape: sky and ridges. Every element here is the scene itself — a
-// night valley seen from a ridge — not decoration (UI.md). The sky follows the
+// night valley seen from a ridge — not decoration. The sky follows the
 // clock and the season follows the calendar: every environmental element is
 // motivated, never atmosphere for its own sake.
 

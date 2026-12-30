@@ -1,5 +1,5 @@
 // Shelter: a maintenance fish rests in or beside the kelp and rocks rather
-// than hovering mid-water (themes.md). Intentional downtime reads as
+// than hovering mid-water. Intentional downtime reads as
 // sheltering: the breath pulse stays; only the posture's address changes.
 //
 // The flora's seeded spots live here, and the scene draws from them, so a

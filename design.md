@@ -8,6 +8,12 @@ credentials, configuration, storage, and the streaming API. For milestones and h
 the UI behaves, see [`flows.md`](flows.md). For visual principles, see
 [`UI.md`](UI.md).
 
+The docs are the justification, and they stand alone: code comments explain
+rationale in their own words rather than citing a doc section — a citation
+drifts the moment the docs move — and the user-facing surface never justifies
+itself through text at all. Log lines, the view's canvas, and the README speak
+plainly, without doc pointers.
+
 ---
 
 ## Stack
@@ -85,6 +91,11 @@ A state transition. The only thing allowed to animate.
 | `at` | Timestamp. |
 | `delta` | Optional metric change that motivated the transition. |
 
+Beyond these three the world carries one more channel: the **traffic** a tap
+observes, a count per kind. It is not an entity — an entity is the smallest
+thing that gets a light — it rides the snapshot as world data, and a scene
+with roads is what reads it (§Network tap).
+
 ## Ingestion
 
 One adapter per source. Each adapter connects, discovers entities, maps them to
@@ -142,8 +153,12 @@ else.
 
 Roads and traffic are real data, and the ideal source is a network tap:
 observed traffic types — broadcast, TCP, UDP — map to kinds of traffic on the
-roads. Deferred from 0.3.0 — the roads wait for a scene that wants them
-(themes.md: the skyline).
+roads. The roads got their scene in 0.5.0 (themes.md: the skyline), and the
+traffic channel ships with the synthetic estate standing in for the tap: the
+generator observes a count per kind and the world carries it on the snapshot.
+The real tap is deferred — until it lands, a real-source install reads no
+traffic and its roads stay quiet. An adapter that reads traffic and no entities
+is the shape a tap will take; the `Adapter` seam already carries it.
 
 ## Credentials
 
@@ -237,10 +252,11 @@ The server streams state to the view. In 0.1.0 the stream carries:
 
 Transport is SSE. The shape:
 
-- `snapshot` — sent on every connect: the full current entity set. A reconnect
-  resyncs this way; there is no replay buffer and no `Last-Event-ID` in 0.1.0. It
-  is re-sent about every 30s too, so the trend behind the hue channel stays
-  current on a wall display that never reconnects.
+- `snapshot` — sent on every connect: the full current entity set, and the
+  traffic a tap observed when any source reads any. A reconnect resyncs this
+  way; there is no replay buffer and no `Last-Event-ID` in 0.1.0. It is re-sent
+  about every 30s too, so the trend behind the hue channel stays current on a
+  wall display that never reconnects.
 - `transition` — one per state change.
 - A heartbeat comment every ~25s keeps idle connections alive.
 

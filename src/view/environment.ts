@@ -1,6 +1,6 @@
 // The environment the scene is drawn in: the hour the clock says and the
-// season the calendar says. Every element here is motivated (UI.md — every
-// environmental element is motivated): the sky follows the clock and the season
+// season the calendar says. Every element here is motivated — every
+// environmental element is motivated: the sky follows the clock and the season
 // follows the calendar. Real data or a deliberate, named rule — never
 // atmosphere for its own sake. The view computes this from the wall clock; the
 // server stays theme-agnostic and knows nothing of it.

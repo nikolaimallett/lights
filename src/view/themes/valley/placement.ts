@@ -1,4 +1,4 @@
-// Procedural placement: lights are placed by a rule tied to the scene (UI.md),
+// Procedural placement: lights are placed by a rule tied to the scene,
 // not by hand and not on a grid. Each source is a district; its lights cluster
 // around a seeded center in the valley, deterministic from the entity id.
 

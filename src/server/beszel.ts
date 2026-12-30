@@ -1,4 +1,4 @@
-// Beszel adapter (design.md §Ingestion): one system becomes one light.
+// Beszel adapter: one system becomes one light.
 // Beszel is a PocketBase app, so lights reads it over plain HTTP — the
 // systems registry for identity and status, the latest system_stats records
 // for metrics. The credential is a PocketBase user token, sent as the raw
@@ -9,7 +9,7 @@ import type { Entity, Source, Status } from '../shared/model';
 import type { Adapter } from './ingest';
 
 // The slice of a Beszel system record lights reads. Beszel's API can drift
-// between minor releases (design.md §Ingestion), so these are deliberately
+// between minor releases, so these are deliberately
 // partial — re-check them against a live instance on upgrade.
 export interface BeszelSystem {
   id: string;
@@ -177,11 +177,16 @@ function reasonOf(reason: unknown): string {
   return reason instanceof Error ? reason.message : String(reason);
 }
 
-/** Read a JSON body from the hub, said plainly when the hub refuses. */
-async function getJson(baseUrl: string, path: string, token: string): Promise<unknown> {
-  const response = await fetch(`${baseUrl}${path}`, {
-    headers: { Authorization: token, Accept: 'application/json' },
-  });
+/** Read a JSON body from the hub, said plainly when the hub refuses. A source
+ *  with no credential reads the hub anonymously. */
+async function getJson(
+  baseUrl: string,
+  path: string,
+  token: string | undefined,
+): Promise<unknown> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (token !== undefined) headers.Authorization = token;
+  const response = await fetch(`${baseUrl}${path}`, { headers });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} on ${path}`);
   }
@@ -194,7 +199,7 @@ async function listAll(
   baseUrl: string,
   collection: string,
   query: string,
-  token: string,
+  token: string | undefined,
 ): Promise<unknown[]> {
   const items: unknown[] = [];
   for (let page = 1; ; page++) {
@@ -209,9 +214,11 @@ async function listAll(
 }
 
 /** Whether the hub counts the token: PocketBase's auth-refresh answers 200
- *  for a token it accepts and 401 for one it refuses. A hub that cannot be
- *  asked reads as not accepted. */
-async function tokenAccepted(baseUrl: string, token: string): Promise<boolean> {
+ *  for a token it accepts and 401 for one it refuses. A source with no
+ *  credential has nothing to ask about, and an unreachable hub reads as not
+ *  accepted. */
+async function tokenAccepted(baseUrl: string, token: string | undefined): Promise<boolean> {
+  if (token === undefined) return false;
   try {
     const response = await fetch(`${baseUrl}/api/collections/users/auth-refresh`, {
       method: 'POST',
@@ -226,7 +233,10 @@ async function tokenAccepted(baseUrl: string, token: string): Promise<boolean> {
 
 /** The latest stats record per system: the hub writes them newest first, so
  *  the first record seen for a system is its latest. */
-async function latestStats(baseUrl: string, token: string): Promise<Map<string, BeszelStats>> {
+async function latestStats(
+  baseUrl: string,
+  token: string | undefined,
+): Promise<Map<string, BeszelStats>> {
   const cutoff = new Date(Date.now() - STATS_WINDOW_MS)
     .toISOString()
     .replace('T', ' ')
@@ -244,9 +254,12 @@ async function latestStats(baseUrl: string, token: string): Promise<Map<string, 
 }
 
 /** The Beszel adapter: a pull adapter that reads the systems registry and the
- *  latest stats on its own schedule. A poll that can't reach the hub keeps the
- *  last set; the world never sees a throw. */
-export function beszelAdapter(source: Source, token: string): Adapter {
+ *  latest stats on its own schedule. The token is optional — a hub with open
+ *  API rules serves the collections to anyone, and lights reads it without a
+ *  credential rather than be forced to hold a fake one. A poll that can't
+ *  reach the hub keeps the last set; the
+ *  world never sees a throw. */
+export function beszelAdapter(source: Source, token?: string): Adapter {
   const url = requireUrl(source);
   const base = url.replace(/\/+$/, '');
   const interval = source.interval ?? DEFAULT_INTERVAL;

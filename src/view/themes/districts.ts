@@ -1,5 +1,5 @@
 // The district rule, shared by scenes: each source is a district; its lights
-// cluster around a seeded center, deterministic from the entity id (UI.md) —
+// cluster around a seeded center, deterministic from the entity id —
 // not by hand and not on a grid.
 
 import type { Entity } from '../../shared/model';

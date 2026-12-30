@@ -1,6 +1,6 @@
 // A night valley seen from a ridge. The sky follows the clock and the season
 // follows the calendar — the environment is the view's reading of the wall
-// clock, and the server stays theme-agnostic and knows nothing of it (UI.md).
+// clock, and the server stays theme-agnostic and knows nothing of it.
 
 import type { Entity } from '../../../shared/model';
 import { environmentAt } from '../../environment';

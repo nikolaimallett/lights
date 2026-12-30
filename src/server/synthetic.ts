@@ -1,4 +1,14 @@
-import type { Entity, Event, Kind, Probe, Source, Snapshot, Status } from '../shared/model';
+import type {
+  Entity,
+  Event,
+  Kind,
+  Probe,
+  Source,
+  Snapshot,
+  Status,
+  Traffic,
+  TrafficKind,
+} from '../shared/model';
 import type { Adapter } from './ingest';
 import { diff } from './world';
 
@@ -103,7 +113,26 @@ const MAX_LATENCY = 4000;
 // makes "degrading" and "improving" mean something.
 const BASELINE_ALPHA = 0.05;
 
+// The traffic the estate's tap observes: a baseline count per kind, the way a
+// quiet estate reads. The counts breathe around these — busier and quieter,
+// with the occasional surge — drawn from the estate's own seed, so the roads
+// are as reproducible as the lights.
+const TRAFFIC_BASE: readonly (readonly [TrafficKind, number])[] = [
+  ['broadcast', 5],
+  ['tcp', 26],
+  ['udp', 13],
+];
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+// One step of the traffic walk: drift around the baseline with a gentle pull
+// back, so the roads breathe rather than wander, plus a rare surge. Counts are
+// whole and never negative — a road with negative traffic is not a thing.
+function nextTraffic(count: number, base: number, rng: () => number): number {
+  let next = count + (base - count) * 0.12 + (rng() - 0.5) * Math.max(3, base * 0.35);
+  if (rng() < 0.006) next *= 1.5 + rng() * 2;
+  return Math.max(0, Math.round(next));
+}
 
 function bootStatus(rng: () => number): Status {
   const roll = rng();
@@ -144,6 +173,8 @@ function nextLatency(latency: number, rng: () => number): number {
 export interface Estate {
   sources: readonly Source[];
   snapshot(at?: number): Snapshot;
+  /** The traffic the estate's tap has observed — the roads' reading. */
+  traffic(): Traffic;
   /** Advance one tick; returns the transitions that fired. */
   step(now?: number): Event[];
 }
@@ -166,6 +197,8 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
   const sources: Source[] = [];
   let entities: Entity[] = [];
   const baselines = new Map<string, number>();
+  // The traffic walk starts at the baselines and breathes from there.
+  let trafficCounts = Object.fromEntries(TRAFFIC_BASE) as Record<TrafficKind, number>;
 
   DISTRICTS.forEach((district, index) => {
     sources.push({ id: district.id, type: 'synthetic' });
@@ -195,7 +228,11 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
       return {
         at,
         entities: entities.map((e) => ({ ...e, metrics: { ...e.metrics } })),
+        traffic: { counts: { ...trafficCounts } },
       };
+    },
+    traffic() {
+      return { counts: { ...trafficCounts } };
     },
     step(now = Date.now()) {
       const prev = entities;
@@ -211,13 +248,21 @@ export function createSyntheticEstate(options: EstateOptions = {}): Estate {
           100;
         return { ...entity, status: nextStatus(entity.status, rng), metrics };
       });
+      // The traffic walk steps after the lights, drawn from the same seed —
+      // the roads breathe as the estate lives.
+      const nextTrafficCounts = { ...trafficCounts };
+      for (const [kind, base] of TRAFFIC_BASE) {
+        nextTrafficCounts[kind] = nextTraffic(trafficCounts[kind], base, rng);
+      }
+      trafficCounts = nextTrafficCounts;
       return diff(prev, entities, now);
     },
   };
 }
 
 /** The synthetic estate as an adapter: refresh() advances the generator's
- *  walk, and the world diffs what the estate used to diff for itself. */
+ *  walk, and the world diffs what the estate used to diff for itself. The
+ *  estate also observes traffic, so the adapter carries it to the world. */
 export function syntheticAdapter(estate: Estate): Adapter {
   return {
     refresh() {
@@ -225,6 +270,9 @@ export function syntheticAdapter(estate: Estate): Adapter {
     },
     current() {
       return estate.snapshot().entities;
+    },
+    traffic() {
+      return estate.traffic();
     },
   };
 }

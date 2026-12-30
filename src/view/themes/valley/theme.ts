@@ -1,4 +1,4 @@
-// A theme is a full landscape: terrain, palette, lighting (UI.md). This is the
+// A theme is a full landscape: terrain, palette, lighting. This is the
 // valley — a night valley seen from a ridge. Palette tweaks adjust the
 // constants here; the terrain and lighting ride with the theme.
 
@@ -15,7 +15,7 @@ export interface Look {
   glow: number;
 }
 
-// Brightness carries status (UI.md): warm means lit; a light that goes out
+// Brightness carries status: warm means lit; a light that goes out
 // leaves a cool ember so its place stays findable.
 export const LOOKS: Record<Status, Look> = {
   up: { rgb: [255, 197, 128], coreAlpha: 1.0, haloAlpha: 0.5, dot: 1.7, glow: 7 },
@@ -44,7 +44,7 @@ export const WARM_TONES: readonly (readonly [number, number, number])[] = [
   [255, 230, 190], // pale warm white
 ];
 
-// The sky through the day — the sky follows the clock (UI.md). Keyframes the
+// The sky through the day — the sky follows the clock. Keyframes the
 // hour interpolates between, top and horizon as [r, g, b]. Every anchor stays
 // dark enough that the estate's lights and embers stay findable at any hour:
 // the valley is a dark place, so even its day is a muted overcast, not a noon.
@@ -65,7 +65,7 @@ export const SKY_KEYS: readonly SkyStop[] = [
   { hour: 20.5, top: [7, 10, 18], horizon: [18, 24, 38] }, // night falls
 ];
 
-// The season's tint on the sky — the season follows the calendar (UI.md). A
+// The season's tint on the sky — the season follows the calendar. A
 // small, named bias: winter reads colder, summer a shade
 // warmer. It lays over the hour's sky, so the two shifts compose.
 export const SEASON_TINT: Record<Season, readonly [number, number, number]> = {

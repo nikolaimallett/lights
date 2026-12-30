@@ -1,4 +1,4 @@
-// Prometheus adapter (design.md §Ingestion): one configured PromQL query
+// Prometheus adapter: one configured PromQL query
 // becomes one light. lights queries Prometheus directly over its HTTP API —
 // the stable, standard surface — so this is plain node fetch, no protocol
 // client. The source's `interval` sets the poll schedule; between polls the

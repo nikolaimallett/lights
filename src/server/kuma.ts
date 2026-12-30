@@ -1,4 +1,4 @@
-// Uptime Kuma adapter (design.md §Ingestion): one monitor becomes one light.
+// Uptime Kuma adapter: one monitor becomes one light.
 // Kuma speaks Socket.IO — its private, real-time interface — so this is the
 // one place lights reaches for a protocol client instead of plain node:http
 // (the exception AGENTS.md notes). The socket, not a poll, keeps the set
@@ -57,7 +57,7 @@ const KIND_BY_TYPE: Record<string, Kind> = {
 };
 
 /** A Kuma tag as a plain string: its name, or "name=value" when it carries a
- *  value — the key/value distinction a school of fish groups by (flows.md). */
+ *  value — the key/value distinction a school of fish groups by. */
 export function tagToString(tag: KumaTag): string {
   return typeof tag.value === 'string' && tag.value !== ''
     ? `${tag.name}=${tag.value}`

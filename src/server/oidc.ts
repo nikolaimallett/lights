@@ -1,6 +1,6 @@
 // OIDC, hand-rolled: discovery, authorization code + PKCE, and id_token
-// verification — all with node:crypto and fetch, no dependencies
-// (design.md §Auth). lights is the relying party; the provider vouches.
+// verification — all with node:crypto and fetch, no dependencies.
+// lights is the relying party; the provider vouches.
 
 import {
   createHash,

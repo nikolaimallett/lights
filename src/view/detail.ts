@@ -1,7 +1,7 @@
-// The quiet readout (flows.md 0.3.0): hover names the light under the pointer,
+// The quiet readout: hover names the light under the pointer,
 // a click reads it out — source, kind, probe, tags, status, and the metrics it
 // carries. Theme-agnostic and drawn on the canvas: the landscape stays the
-// entire UI (UI.md), so the detail is small and faint, and it retreats when
+// entire UI, so the detail is small and faint, and it retreats when
 // not in use. Kiosk mode asks for none of it.
 
 import type { Entity } from '../shared/model';

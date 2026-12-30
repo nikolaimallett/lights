@@ -58,8 +58,7 @@ const size = envNumber(
 );
 
 // What lights the scene: the config file when one exists, the synthetic
-// estate otherwise. LIGHTS_CONFIG points the server elsewhere if needed
-// (design.md §Configuration).
+// estate otherwise. LIGHTS_CONFIG points the server elsewhere if needed.
 const requested = process.env.LIGHTS_CONFIG?.trim() ?? '';
 const CONFIG_PATH =
   requested === '' ? join(import.meta.dirname, '..', '..', 'lights.toml') : requested;
@@ -69,8 +68,8 @@ const CONFIG_PATH =
 // this holder, which buildWorld wires and the bottom of the file fills in.
 let resync: () => void = () => {};
 
-/** Every real source type has an adapter (flows.md 0.3.0); an unknown one
- *  says plainly rather than pretend the source is lit. */
+/** Every real source type has an adapter; an unknown one says plainly rather
+ *  than pretend the source is lit. */
 function buildAdapter(source: Source): Adapter {
   if (source.type === 'uptime-kuma') {
     if (!source.url) {
@@ -94,13 +93,13 @@ function buildAdapter(source: Source): Adapter {
     if (!source.url) {
       throw new Error(`source "${source.id}" is beszel but has no url`);
     }
-    if (!source.credentials) {
-      throw new Error(
-        `source "${source.id}" is beszel but has no credentials — ` +
-          `add credentials = "..." and export the token it names`,
-      );
-    }
-    return beszelAdapter(source, resolveCredential(source.credentials));
+    // A beszel source with no credentials reads its hub anonymously — a hub
+    // with open API rules serves the collections to anyone. Only a reference
+    // that is declared must resolve.
+    return beszelAdapter(
+      source,
+      source.credentials ? resolveCredential(source.credentials) : undefined,
+    );
   }
   throw new Error(`no adapter for source type "${source.type}" yet`);
 }
@@ -136,9 +135,9 @@ function mustBuildWorld(): { world: World; scene: string } {
 
 const { world, scene } = mustBuildWorld();
 
-// Auth is opt-in: LIGHTS_OIDC_ISSUER turns it on (design.md §Auth). Unset,
-// lights stays LAN-only with no auth, as it always has been. A half-set or
-// unread provider stops the server plainly, the same habit as above.
+// Auth is opt-in: LIGHTS_OIDC_ISSUER turns it on. Unset, lights stays
+// LAN-only with no auth, as it always has been. A half-set or unread provider
+// stops the server plainly, the same habit as above.
 let authConfig: AuthConfig | null;
 try {
   authConfig = readAuthConfig(process.env, PORT);
@@ -205,8 +204,7 @@ const server = createServer(async (req, res) => {
   }
 
   if (auth !== null) {
-    // The dance and its exit stay open; everything else answers a session
-    // (design.md §Auth).
+    // The dance and its exit stay open; everything else answers a session.
     if (await auth.handle(req, res, path)) return;
     if (!auth.admit(req, res)) return;
   }
@@ -264,6 +262,6 @@ setInterval(broadcastSnapshot, SNAPSHOT_MS);
 server.listen(PORT, () => {
   console.log(`lights listening on http://localhost:${PORT} (${scene})`);
   if (auth === null) {
-    console.log('lights: no SSO configured — LAN-only, no auth (design.md §Auth)');
+    console.log('lights: no SSO configured');
   }
 });

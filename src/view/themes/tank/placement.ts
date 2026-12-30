@@ -1,6 +1,6 @@
 // Procedural placement: the same district rule the valley reads, reinterpreted
 // as the water column — each source is a district; its fish cluster around a
-// seeded center, deterministic from the entity id (UI.md). Species then shape
+// seeded center, deterministic from the entity id. Species then shape
 // the vertical distribution within a district, so a district reads by source
 // and by species at once. The wander rides on top of the home point, bounded,
 // so districts stay readable.

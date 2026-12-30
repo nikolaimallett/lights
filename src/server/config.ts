@@ -1,4 +1,4 @@
-// Source config: a plain file is the source of truth (design.md §Configuration).
+// Source config: a plain file is the source of truth.
 // lights reads a deliberate TOML subset — [[source]] tables of strings, numbers
 // and string arrays — and stops plainly when the file or the environment is
 // misconfigured, rather than limping on with a half-lit estate.
@@ -14,7 +14,7 @@ export interface TomlRow {
   values: Record<string, TomlValue>;
 }
 
-// The keys a source may set, and the types lights speaks (design.md §Ingestion).
+// The keys a source may set, and the types lights speaks.
 // `synthetic` is deliberately absent: the generator lives outside the config.
 const SOURCE_KEYS = ['id', 'type', 'url', 'credentials', 'interval', 'queries'] as const;
 const SOURCE_TYPES = ['uptime-kuma', 'prometheus', 'beszel'] as const;
@@ -160,7 +160,7 @@ export function sourcesFromText(
   }
 
   // A credential that does not resolve stops the server before a single
-  // light is drawn (design.md §Credentials).
+  // light is drawn.
   for (const source of sources) {
     if (source.credentials !== undefined) {
       try {
@@ -252,7 +252,7 @@ function requireString(row: TomlRow, key: string, where: string): string {
   return value;
 }
 
-/** The environment variable a credential reference names (design.md §Credentials). */
+/** The environment variable a credential reference names. */
 export function credentialEnvName(reference: string): string {
   return `LIGHTS_${reference.toUpperCase().replace(/-/g, '_')}_TOKEN`;
 }
