@@ -79,6 +79,9 @@ function draw(now: number) {
   ctx.clearRect(0, 0, w, h);
 
   theme.drawBackdrop(ctx, w, h, now);
+  // The roads read the traffic the world carries, when the scene has roads and
+  // the estate reads any traffic — the density is the data's (flows.md).
+  if (world.traffic) theme.drawTraffic?.(ctx, w, h, world.traffic, now);
   const placed = theme.place([...world.entities.values()]);
   for (const { entity, x, y } of placed) {
     theme.drawEntity(ctx, x * w, y * h, entity, now, activeAnim(entity, now), w, h);

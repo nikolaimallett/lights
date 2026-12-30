@@ -42,6 +42,20 @@ does not reach it; it draws the same tank at every hour.
   category as caustics and swaying kelp: part of how the scene is drawn,
   carrying no state.
 
+## The skyline
+
+A night city seen from across the water; windows carry the estate. Boroughs
+read the district, brightness carries status, hue carries trend. The roads
+below carry the traffic a tap observed: each kind's count sets its vehicles'
+density, while their motion is the scene's medium — the road is alive, but
+what it carries is real (the aquarium's rule, read as traffic). Its sky
+follows the clock and the season like the valley's, but every anchor stays
+dark, so the city reads as night at any hour.
+
+### Roadmap
+
+No open ideas yet.
+
 ## On the horizon
 
 Scenes not yet built, listed ease-first. Each is a wish, not a schedule, and
@@ -51,6 +65,10 @@ graduates into a milestone in [`flows.md`](flows.md) when it matures.
 
 A night sky; stars carry the estate. Constellations read the district,
 brightness carries status, hue carries trend.
+
+A note carried for when it matures: the traffic a tap observes could read
+here as meteor showers or shooting stars — the roads' vehicles reimagined as
+the sky's own motion, the same channel seen from a different sky.
 
 ### The firefly meadow
 
@@ -67,9 +85,3 @@ status, the slow rise is the rendering, hue carries trend.
 A farm horizon; windmills and radio towers carry the estate. The beacon's
 blink carries status and a stopped windmill reads dead; blade-turn is the
 rendering, hue carries trend.
-
-### The skyline
-
-A night city skyline; windows carry the estate. Boroughs read the district,
-brightness carries status, hue carries trend. The natural home for 0.5.0's roads
-and traffic.

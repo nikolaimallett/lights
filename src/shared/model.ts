@@ -22,6 +22,20 @@ export type Status = 'up' | 'down' | 'pending' | 'maintenance' | 'degraded' | 'u
 
 export type Kind = 'host' | 'service' | 'endpoint' | 'query';
 
+// The kinds of traffic a tap observes. They are not entities — an entity is
+// the smallest thing that gets a light — they are the estate's observed
+// traffic, the channel a scene with roads reads (design.md §Network tap).
+export type TrafficKind = 'broadcast' | 'tcp' | 'udp';
+
+/** The traffic observed on the estate's network: a count per kind. Traffic is
+ *  world data, not a scene's; the server stays theme-agnostic and a scene with
+ *  roads is what draws it. Absent from a snapshot when no source observes
+ *  traffic yet (a real tap is the ideal; the synthetic estate stands in
+ *  until it lands). */
+export interface Traffic {
+  counts: Record<TrafficKind, number>;
+}
+
 /** How an entity is monitored — the aquarium's species channel. */
 export type Probe = 'ping' | 'http' | 'tcp' | 'dns';
 
@@ -60,4 +74,7 @@ export interface Event {
 export interface Snapshot {
   at: number;
   entities: Entity[];
+  /** The traffic a tap observed, when any source observes it; absent when the
+   *  estate has no traffic to read. */
+  traffic?: Traffic;
 }

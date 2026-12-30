@@ -3,7 +3,7 @@
 // a moment ago, and transitions come out of one place no matter how many
 // sources there are.
 
-import type { Entity, Event, Snapshot } from '../shared/model';
+import type { Entity, Event, Snapshot, Traffic } from '../shared/model';
 import { createHistory } from './history';
 import { diff } from './world';
 
@@ -23,6 +23,10 @@ export interface Adapter {
   refresh(): void;
   /** The adapter's current entity set; empty until its first refresh lands. */
   current(): Entity[];
+  /** The traffic this source observed, when it observes any. A network tap
+   *  reads traffic and no entities; the synthetic estate reads both. Absent
+   *  for a source that watches nothing on the wire. */
+  traffic?(): Traffic;
 }
 
 export interface WorldOptions {
@@ -47,6 +51,18 @@ export function createWorld(adapters: readonly Adapter[], options: WorldOptions 
   let entities = new Map<string, Entity>();
   const seen = new Set<string>();
   const history = createHistory();
+
+  /** The traffic the world has observed: the first source that reads any. A
+   *  tap reads traffic and no entities; until a real tap lands, the synthetic
+   *  estate is the only source that does, so a real-source install reads no
+   *  traffic and its roads stay quiet. */
+  function observedTraffic(): Traffic | undefined {
+    for (const adapter of adapters) {
+      const traffic = adapter.traffic?.();
+      if (traffic) return traffic;
+    }
+    return undefined;
+  }
 
   /** The trend a light's own history tells, when it tells one: the first
    *  metric the trend channel reads that the entity carries. An entity that
@@ -75,6 +91,7 @@ export function createWorld(adapters: readonly Adapter[], options: WorldOptions 
           ...entity,
           metrics: entity.metrics ? { ...entity.metrics } : undefined,
         })),
+        traffic: observedTraffic(),
       };
     },
     tick(now = Date.now()) {

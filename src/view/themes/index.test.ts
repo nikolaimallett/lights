@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveTheme } from './index';
+import { skylineTheme } from './skyline';
 import { tankTheme } from './tank';
 import { valleyTheme } from './valley';
 
@@ -7,6 +8,7 @@ describe('resolveTheme', () => {
   it('resolves a registered scene', () => {
     expect(resolveTheme(new URLSearchParams('theme=valley'))).toBe(valleyTheme);
     expect(resolveTheme(new URLSearchParams('theme=tank'))).toBe(tankTheme);
+    expect(resolveTheme(new URLSearchParams('theme=skyline'))).toBe(skylineTheme);
   });
 
   it('falls back to the aquarium when no scene is named', () => {

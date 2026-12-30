@@ -4,7 +4,8 @@
 // theme-agnostic. Per-theme roadmaps — what each scene wants next — live in
 // themes.md.
 
-import type { Entity, Status } from '../../shared/model';
+import type { Entity, Status, Traffic } from '../../shared/model';
+import { skylineTheme } from './skyline';
 import { tankTheme } from './tank';
 import { valleyTheme } from './valley';
 
@@ -29,6 +30,11 @@ export interface Theme {
   drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, now: number): void;
   /** Everything in front of entities — the near ridge, kelp at the glass. */
   drawForeground(ctx: CanvasRenderingContext2D, w: number, h: number, now: number): void;
+  /** The estate's traffic — the roads' cars — when the scene has roads and the
+   *  world carries traffic. Only real data moves them: the density is read
+   *  from the observed traffic, never invented. Optional: a scene without
+   *  roads simply isn't asked. */
+  drawTraffic?(ctx: CanvasRenderingContext2D, w: number, h: number, traffic: Traffic, now: number): void;
   /** Place entities procedurally; the rule is tied to the scene, not a grid. */
   place(entities: Entity[]): Placed[];
   /** Draw one entity at its placed point (px), with its in-flight
@@ -63,6 +69,7 @@ export interface Theme {
 const REGISTRY: Record<string, Theme> = {
   valley: valleyTheme,
   tank: tankTheme,
+  skyline: skylineTheme,
 };
 
 /** ?theme= picks the scene; an unknown value falls back quietly. */

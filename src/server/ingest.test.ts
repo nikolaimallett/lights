@@ -124,6 +124,23 @@ describe('createWorld', () => {
     for (let tick = 1; tick <= 300; tick++) fired += world.tick(tick * 2000).length;
     expect(fired).toBeGreaterThan(0);
   });
+
+  it('carries the synthetic traffic through the world', () => {
+    const estate = createSyntheticEstate({ seed: 3, size: 40 });
+    const world = createWorld([syntheticAdapter(estate)]);
+    world.tick(0);
+    const traffic = world.snapshot(0).traffic;
+    expect(traffic).toBeDefined();
+    expect(Object.keys(traffic!.counts).sort()).toEqual(['broadcast', 'tcp', 'udp']);
+  });
+
+  it('reads no traffic from a source that watches none', () => {
+    const source = swappable();
+    source.set([entity('a', 'ridgeway', 'up')]);
+    const world = createWorld([source.adapter]);
+    world.tick(0);
+    expect(world.snapshot(0).traffic).toBeUndefined();
+  });
 });
 
 /** Runs a light through the world for eight minutes, its metrics drifting by

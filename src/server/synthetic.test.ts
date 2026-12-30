@@ -93,3 +93,36 @@ describe('createSyntheticEstate', () => {
     expect(transitions).toBeGreaterThan(0);
   });
 });
+
+describe('synthetic traffic', () => {
+  it('observes traffic on every kind', () => {
+    const estate = createSyntheticEstate({ seed: 3 });
+    expect(Object.keys(estate.traffic().counts).sort()).toEqual(['broadcast', 'tcp', 'udp']);
+  });
+
+  it('is deterministic for a seed', () => {
+    const a = createSyntheticEstate({ seed: 42 });
+    const b = createSyntheticEstate({ seed: 42 });
+    for (let i = 0; i < 30; i++) {
+      a.step(i * 2000);
+      b.step(i * 2000);
+    }
+    expect(a.traffic()).toEqual(b.traffic());
+  });
+
+  it('keeps every count a non-negative whole number', () => {
+    const estate = createSyntheticEstate({ seed: 17 });
+    for (let tick = 1; tick <= 200; tick++) {
+      estate.step(tick * 2000);
+      for (const count of Object.values(estate.traffic().counts)) {
+        expect(Number.isInteger(count)).toBe(true);
+        expect(count).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('rides the snapshot', () => {
+    const estate = createSyntheticEstate({ seed: 21 });
+    expect(estate.snapshot(0).traffic).toEqual(estate.traffic());
+  });
+});

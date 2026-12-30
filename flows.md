@@ -99,9 +99,18 @@ lights was LAN-only with no auth until this landed:
 
 ### 0.5.0 — Roads and traffic
 
-- [ ] Roads and traffic from real data — ideally a network-tap source whose
-      observed traffic types (broadcast, TCP, UDP) map to kinds of traffic.
-      Carried over from 0.3.0; themes.md ties the roads to the skyline scene.
+- [x] The skyline: a night city seen from across the water — boroughs read the
+      district, windows carry the estate, brightness carries status, hue
+      carries trend. Registered as `?theme=skyline`; the aquarium stays the
+      default scene.
+- [x] Roads and traffic from real data — the synthetic estate's tap observes
+      traffic (broadcast, TCP, UDP), and the skyline's streets read each count
+      as a kind of vehicle. They move only when the metric moves.
+
+The real network-tap source this milestone was carried waiting for is deferred:
+until it lands, a real-source install reads no traffic and its roads stay
+quiet. It is recorded as a follow-up in design.md §Network tap, not a 0.5.0
+item.
 
 ## How the UI works
 
@@ -115,8 +124,9 @@ The landscape is the entire UI. There are no cards, sidebars, or chrome.
 - **Theme = scene.** A theme is a full landscape (terrain, palette, lighting), not
   a color swap. Themes support palette tweaks.
 - **Scenes are swappable.** The view resolves a scene from `?theme=` — the
-  aquarium by default, the valley on request. The server never knows which
-  one is drawing. Per-theme roadmaps live in [`themes.md`](themes.md).
+  aquarium by default, the valley or the skyline on request. The server never
+  knows which one is drawing. Per-theme roadmaps live in
+  [`themes.md`](themes.md).
 - **One light, three channels.** Every entity is the same light shape; what it means
   is carried by three independent channels. **Placement** says which district it lives
   in — which source it came from. **Brightness and pulse** say its status. **Hue** says
@@ -152,7 +162,8 @@ of the wall clock; the server stays theme-agnostic and knows nothing of it.
 2. **Daily.** You open the view. The landscape reflects the estate; anomalies are
    visible at a glance.
 3. **Incident.** A state transition fires. The landscape responds with motivated
-   motion — a light goes out, traffic stops.
+   motion — a light goes out. The roads keep their own reading: traffic is the
+   tap's observation, not the estate's status.
 4. **Maintenance (0.3.0).** You edit the source config and reload. The file remains
    the source of truth.
 

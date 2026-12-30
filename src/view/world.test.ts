@@ -23,6 +23,22 @@ describe('world', () => {
     expect(world.entities.get('b')?.status).toBe('down');
   });
 
+  it('holds the traffic off a snapshot', () => {
+    const world = createWorld();
+    world.applySnapshot({
+      at: 0,
+      entities: [entity('a', 'up')],
+      traffic: { counts: { broadcast: 1, tcp: 2, udp: 3 } },
+    });
+    expect(world.traffic).toEqual({ counts: { broadcast: 1, tcp: 2, udp: 3 } });
+  });
+
+  it('reads no traffic when a snapshot carries none', () => {
+    const world = createWorld();
+    world.applySnapshot(snapshot(entity('a', 'up')));
+    expect(world.traffic).toBeUndefined();
+  });
+
   it('applies a transition to the entity status and returns it', () => {
     const world = createWorld();
     world.applySnapshot(snapshot(entity('a', 'up')));
